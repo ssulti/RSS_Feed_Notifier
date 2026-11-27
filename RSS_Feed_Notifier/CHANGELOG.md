@@ -2,6 +2,11 @@
 
 ## 2026-11-28
 
+- Added feed name at the bottom of the custom News tooltip, plus local publication time and calculated item age below the title.
+- Dismissed the custom tooltip on item double-click, bulk mark-read, and when the pointer leaves the News window.
+
+## 2026-11-28
+
 - Widened the custom News tooltip summary area to 200 px and added a bold, two-point-larger item title above the summary and image.
 
 ## 2026-11-28

@@ -42,6 +42,11 @@ public sealed class NewsForm : Form
         _hideNewsUrl = hideNewsUrl ?? (_ => { });
         _refreshNews = refreshNews;
         _summaryToolTip = new NewsSummaryToolTip(_grid);
+        MouseLeave += (_, _) =>
+        {
+            if (!Bounds.Contains(Cursor.Position))
+                _summaryToolTip.Hide();
+        };
         Text = "Fetched RSS News";
         Size = new Size(900, 520);
         MinimumSize = new Size(700, 400);
@@ -232,6 +237,7 @@ public sealed class NewsForm : Form
 
     private void MarkRead()
     {
+        _summaryToolTip.Hide();
         var selected = _feedFilter.SelectedItem as FeedFilter;
         foreach (var item in _news)
         {
@@ -251,6 +257,7 @@ public sealed class NewsForm : Form
     private void OpenSelectedRow(int rowIndex)
     {
         if (rowIndex < 0 || rowIndex >= _grid.Rows.Count) return;
+        _summaryToolTip.Hide();
         if (_grid.Rows[rowIndex].DataBoundItem is FetchedNewsItem item)
         {
             if (!item.IsHidden)

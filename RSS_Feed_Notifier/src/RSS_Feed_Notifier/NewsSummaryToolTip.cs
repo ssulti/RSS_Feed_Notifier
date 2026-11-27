@@ -8,6 +8,7 @@ internal sealed class NewsSummaryToolTip : IDisposable
 {
     private const int TextWidth = 200;
     private const int ImageSize = 100;
+    private const int FooterSpacing = 15;
     private const int TooltipWidth = TextWidth + ImageSize + 28;
     private readonly DataGridView _owner;
     private readonly ToolTip _toolTip = new()
@@ -23,6 +24,10 @@ internal sealed class NewsSummaryToolTip : IDisposable
     private CancellationTokenSource? _imageLoad;
     private FetchedNewsItem? _item;
     private Bitmap? _image;
+    private int _titleHeight;
+    private int _publishedHeight;
+    private int _bodyHeight;
+    private int _feedHeight;
     private bool _disposed;
 
     public NewsSummaryToolTip(DataGridView owner)
@@ -95,36 +100,45 @@ internal sealed class NewsSummaryToolTip : IDisposable
     private void OnPopup(object? sender, PopupEventArgs e)
     {
         if (_item is null) return;
-        var maxContentHeight = Math.Max(ImageSize, Screen.FromPoint(Cursor.Position).WorkingArea.Height - 48);
-        using var titleFont = new Font(_owner.Font.FontFamily, _owner.Font.Size + 2, FontStyle.Bold);
+        var maxContentHeight = Math.Max(ImageSize + 80, Screen.FromPoint(Cursor.Position).WorkingArea.Height - 48);
+        using var titleFont = CreateTitleFont();
+        const TextFormatFlags flags = TextFormatFlags.WordBreak | TextFormatFlags.NoPadding;
         var titleSize = TextRenderer.MeasureText(_item.Title, titleFont,
-            new Size(TooltipWidth - 16, maxContentHeight), TextFormatFlags.WordBreak | TextFormatFlags.NoPadding);
-        var titleHeight = Math.Min(titleSize.Height, Math.Max(1, maxContentHeight - ImageSize - 4));
-        var summaryMaxHeight = Math.Max(1, maxContentHeight - titleHeight - 4);
+            new Size(TooltipWidth - 16, maxContentHeight), flags);
+        _publishedHeight = TextRenderer.MeasureText(GetPublishedInfo(_item), _owner.Font,
+            new Size(TooltipWidth - 16, maxContentHeight), flags).Height;
+        _feedHeight = TextRenderer.MeasureText($"Feed: {_item.FeedName}", _owner.Font,
+            new Size(TooltipWidth - 16, maxContentHeight), flags).Height;
+        var titleLimit = Math.Max(1, maxContentHeight - ImageSize - _publishedHeight - _feedHeight - FooterSpacing - 12);
+        _titleHeight = Math.Min(titleSize.Height, titleLimit);
+        var summaryMaxHeight = Math.Max(1, maxContentHeight - _titleHeight - _publishedHeight - _feedHeight - FooterSpacing - 8);
         var summarySize = TextRenderer.MeasureText(NewsForm.GetSummaryTooltip(_item.Summary), _owner.Font,
-            new Size(TextWidth, summaryMaxHeight), TextFormatFlags.WordBreak | TextFormatFlags.NoPadding);
-        var bodyHeight = Math.Max(ImageSize, Math.Min(summarySize.Height, summaryMaxHeight));
-        e.ToolTipSize = new Size(TooltipWidth, titleHeight + 4 + bodyHeight + 16);
+            new Size(TextWidth, summaryMaxHeight), flags);
+        _bodyHeight = Math.Max(ImageSize, Math.Min(summarySize.Height, summaryMaxHeight));
+        e.ToolTipSize = new Size(TooltipWidth,
+            _titleHeight + 4 + _publishedHeight + 4 + _bodyHeight + FooterSpacing + _feedHeight + 16);
     }
 
     private void OnDraw(object? sender, DrawToolTipEventArgs e)
     {
         e.DrawBackground();
-        var title = _item?.Title ?? string.Empty;
-        using var titleFont = new Font(_owner.Font.FontFamily, _owner.Font.Size + 2, FontStyle.Bold);
-        var titleBounds = new Rectangle(8, 8, TooltipWidth - 16, Math.Max(1, e.Bounds.Height - ImageSize - 20));
-        TextRenderer.DrawText(e.Graphics, title, titleFont, titleBounds, SystemColors.InfoText,
-            TextFormatFlags.WordBreak | TextFormatFlags.TextBoxControl | TextFormatFlags.NoPadding);
+        var item = _item;
+        var title = item?.Title ?? string.Empty;
+        using var titleFont = CreateTitleFont();
+        const TextFormatFlags drawFlags = TextFormatFlags.WordBreak | TextFormatFlags.TextBoxControl | TextFormatFlags.NoPadding;
+        var y = 8;
+        TextRenderer.DrawText(e.Graphics, title, titleFont,
+            new Rectangle(8, y, TooltipWidth - 16, Math.Max(1, _titleHeight)), SystemColors.InfoText, drawFlags);
+        y += _titleHeight + 4;
+        TextRenderer.DrawText(e.Graphics, item is null ? string.Empty : GetPublishedInfo(item), _owner.Font,
+            new Rectangle(8, y, TooltipWidth - 16, Math.Max(1, _publishedHeight)), SystemColors.InfoText, drawFlags);
+        y += _publishedHeight + 4;
 
-        var titleHeight = TextRenderer.MeasureText(title, titleFont, new Size(TooltipWidth - 16, titleBounds.Height),
-            TextFormatFlags.WordBreak | TextFormatFlags.NoPadding).Height;
-        var contentY = 8 + Math.Min(titleHeight, titleBounds.Height) + 4;
-        var text = _item is null ? e.ToolTipText : NewsForm.GetSummaryTooltip(_item.Summary);
-        var textBounds = new Rectangle(8, contentY, TextWidth, Math.Max(1, e.Bounds.Height - contentY - 8));
-        TextRenderer.DrawText(e.Graphics, text, _owner.Font, textBounds, SystemColors.InfoText,
-            TextFormatFlags.WordBreak | TextFormatFlags.TextBoxControl | TextFormatFlags.NoPadding);
+        var text = item is null ? e.ToolTipText : NewsForm.GetSummaryTooltip(item.Summary);
+        var textBounds = new Rectangle(8, y, TextWidth, Math.Max(1, _bodyHeight));
+        TextRenderer.DrawText(e.Graphics, text, _owner.Font, textBounds, SystemColors.InfoText, drawFlags);
 
-        var imageBounds = new Rectangle(TextWidth + 18, contentY, ImageSize, ImageSize);
+        var imageBounds = new Rectangle(TextWidth + 18, y, ImageSize, ImageSize);
         var image = _image ?? _placeholder;
         var ratio = Math.Min((double)ImageSize / image.Width, (double)ImageSize / image.Height);
         var width = Math.Max(1, (int)Math.Round(image.Width * ratio));
@@ -133,7 +147,36 @@ internal sealed class NewsSummaryToolTip : IDisposable
             imageBounds.Y + (ImageSize - height) / 2, width, height);
         e.Graphics.InterpolationMode = InterpolationMode.HighQualityBicubic;
         e.Graphics.DrawImage(image, destination);
+
+        var feedY = y + _bodyHeight + FooterSpacing;
+        var feedText = item is null ? string.Empty : $"Feed: {item.FeedName}";
+        TextRenderer.DrawText(e.Graphics, feedText, _owner.Font,
+            new Rectangle(8, feedY, TooltipWidth - 16, Math.Max(1, _feedHeight)), SystemColors.InfoText,
+            TextFormatFlags.WordBreak | TextFormatFlags.TextBoxControl | TextFormatFlags.NoPadding);
         e.DrawBorder();
+    }
+
+    private Font CreateTitleFont() => new(_owner.Font.FontFamily, _owner.Font.Size + 2, FontStyle.Bold);
+
+    private static string GetPublishedInfo(FetchedNewsItem item)
+    {
+        if (!item.Published.HasValue)
+            return "Published: Unknown · Age: Unknown";
+
+        var published = item.Published.Value;
+        var age = DateTimeOffset.UtcNow - published.ToUniversalTime();
+        var ageText = age < TimeSpan.Zero
+            ? $"in {FormatAge(age.Duration())}"
+            : FormatAge(age);
+        return $"Published: {published.ToLocalTime():g} · Age: {ageText}";
+    }
+
+    private static string FormatAge(TimeSpan age)
+    {
+        if (age.TotalMinutes < 1) return "less than a minute";
+        if (age.TotalHours < 1) return $"{(int)age.TotalMinutes} minutes";
+        if (age.TotalDays < 1) return $"{(int)age.TotalHours} hours";
+        return $"{(int)age.TotalDays} days";
     }
 
     private static Bitmap ScaleImage(Image source)
