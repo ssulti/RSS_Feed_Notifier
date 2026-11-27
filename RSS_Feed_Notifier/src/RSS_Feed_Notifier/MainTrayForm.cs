@@ -287,6 +287,8 @@ public sealed class MainTrayForm : Form
                 item.IsHidden = true;
             }
         }
+        if (_newsForm is not null && !_newsForm.IsDisposed)
+            _newsForm.RefreshGrid();
 
         NewsForm.OpenLink(normalized);
     }

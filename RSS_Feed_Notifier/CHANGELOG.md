@@ -2,6 +2,10 @@
 
 ## 2026-11-28
 
+- Refreshed the open News grid immediately after a single-item notification marks its article read and hidden.
+
+## 2026-11-28
+
 - Marshalled toast activations through the main form's UI dispatcher and serialized News-window opening to prevent cross-thread/repeated-activation errors.
 
 ## 2026-11-28
