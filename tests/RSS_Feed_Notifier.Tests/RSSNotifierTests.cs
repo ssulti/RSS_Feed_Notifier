@@ -231,6 +231,24 @@ public sealed class RSSNotifierTests
         Assert.Equal(500, SettingsForm.ActionButtonLeft);
     }
 
+    [Fact]
+    public void NewsGridUsesDistinctEvenAndOddRowColors()
+    {
+        using var grid = new DataGridView
+        {
+            BackColor = Color.FromArgb(48, 48, 48),
+            ForeColor = Color.FromArgb(243, 243, 243)
+        };
+        grid.DefaultCellStyle.BackColor = Color.FromArgb(48, 48, 48);
+
+        var evenRowColor = grid.DefaultCellStyle.BackColor;
+        ThemeManager.ApplyNewsRowStriping(grid);
+
+        Assert.Equal(evenRowColor, grid.DefaultCellStyle.BackColor);
+        Assert.NotEqual(evenRowColor, grid.AlternatingRowsDefaultCellStyle.BackColor);
+        Assert.Equal(Color.FromArgb(243, 243, 243), grid.AlternatingRowsDefaultCellStyle.ForeColor);
+    }
+
     [Theory]
     [InlineData("Light")]
     [InlineData("Dark")]

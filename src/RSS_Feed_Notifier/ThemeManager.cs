@@ -71,6 +71,20 @@ public sealed class ThemeManager
             : (Color.FromArgb(240, 240, 240), Color.White, Color.FromArgb(32, 32, 32));
     }
 
+    public static void ApplyNewsRowStriping(DataGridView grid)
+    {
+        if (grid is null) return;
+
+        var evenColor = grid.DefaultCellStyle.BackColor;
+        if (evenColor.IsEmpty)
+            evenColor = grid.BackColor;
+
+        grid.DefaultCellStyle.BackColor = evenColor;
+        grid.DefaultCellStyle.ForeColor = grid.ForeColor;
+        grid.AlternatingRowsDefaultCellStyle.BackColor = Lighten(evenColor, 12);
+        grid.AlternatingRowsDefaultCellStyle.ForeColor = grid.ForeColor;
+    }
+
     public static bool IsSystemDarkMode()
     {
         try

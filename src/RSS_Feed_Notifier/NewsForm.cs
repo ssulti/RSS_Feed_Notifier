@@ -212,6 +212,7 @@ public sealed class NewsForm : Form
             new WindowLayoutManager(configurationManager, configuration).Attach(this, "News", ("NewsGrid", _grid));
             new ThemeManager(configuration).Apply(this);
         }
+        ThemeManager.ApplyNewsRowStriping(_grid);
 
         statusColumn.Width = 24;
         statusColumn.MinimumWidth = 24;
@@ -248,6 +249,7 @@ public sealed class NewsForm : Form
 
     public void RefreshGrid()
     {
+        ThemeManager.ApplyNewsRowStriping(_grid);
         AutoHideExpiredNews();
         var selected = _feedFilter.SelectedItem as FeedFilter;
         var feedKey = selected?.Key;

@@ -2,6 +2,10 @@
 
 ## 2026-11-28
 
+- Added slightly contrasting even/odd row colors to the News grid for easier reading across all themes, with stripe-style test coverage.
+
+## 2026-11-28
+
 - Moved Settings OK and Cancel buttons 20 px left, kept custom color selectors always visible, and enabled them only for Custom theme mode with test coverage.
 
 ## 2026-11-28
