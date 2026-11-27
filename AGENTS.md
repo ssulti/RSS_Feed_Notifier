@@ -66,7 +66,8 @@
 - Clicking a single-item new-item notification opens the article and marks the URL read and hidden in local storage.
 - Unread titles use bold font; read titles use regular font.
 - Unread rows display a red dot in a fixed status column.
-- Summaries are not grid columns; summaries appear as row tooltip text.
+- Summaries are not grid columns; hovering a News row shows a custom tooltip with wrapped summary text on the left (maximum 100 px wide) and an image on the right (maximum 100 × 100 px).
+- The custom News tooltip uses the application icon as its image placeholder when the image URL is missing, empty, or unavailable; image download failures must not suppress the summary.
 - **Mark read** hides the currently shown unread items for All feeds or the selected feed.
 - **Show hidden news** includes read and hidden items in the grid.
 - Auto-hidden items follow the configured publication-age threshold.
@@ -83,7 +84,7 @@
 - The selected feed key is retained when it still exists; removed feeds fall back to All feeds.
 - Selection changes never rebuild controls recursively or assume controls/configuration collections are initialized.
 - Filtered data is converted into actual News row controls displaying status, feed, title, and published date; the grid must not bind raw model objects without a renderer.
-- Row creation is exception-safe and summary tooltip text is included where available.
+- Row creation is exception-safe; the custom summary/image tooltip handles empty or unavailable images with the application icon placeholder.
 - If rendering fails, show an empty safe row collection and log the error.
 
 ## Notifications

@@ -2,6 +2,10 @@
 
 ## 2026-11-28
 
+- Replaced the News grid's default summary tooltip with a custom wrapped-text and image preview; missing or unavailable images use the application icon.
+
+## 2026-11-28
+
 - Added a caricature newspaper-and-magnifying-glass icon for the application executable and notification-area tray icon.
 
 ## 2026-11-28

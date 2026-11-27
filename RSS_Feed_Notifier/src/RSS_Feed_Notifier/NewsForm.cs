@@ -8,7 +8,6 @@ public sealed class NewsForm : Form
     private readonly int _autoHideMinutes;
     private readonly Action<string?> _hideNewsUrl;
     private readonly Func<Task>? _refreshNews;
-    private readonly ToolTip _summaryToolTip = new() { AutomaticDelay = 300, InitialDelay = 300, ReshowDelay = 100 };
     private readonly ComboBox _feedFilter = new()
     {
         Dock = DockStyle.None,
@@ -26,6 +25,7 @@ public sealed class NewsForm : Form
         TextAlign = ContentAlignment.MiddleLeft
     };
     private readonly DataGridView _grid = new();
+    private readonly NewsSummaryToolTip _summaryToolTip;
     private readonly Label _emptyLabel = new()
     {
         Text = "No RSS news is available.", Dock = DockStyle.Fill,
@@ -41,6 +41,7 @@ public sealed class NewsForm : Form
         _autoHideMinutes = Math.Max(0, autoHideMinutes);
         _hideNewsUrl = hideNewsUrl ?? (_ => { });
         _refreshNews = refreshNews;
+        _summaryToolTip = new NewsSummaryToolTip(_grid);
         Text = "Fetched RSS News";
         Size = new Size(900, 520);
         MinimumSize = new Size(700, 400);
@@ -110,7 +111,7 @@ public sealed class NewsForm : Form
         _grid.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Feed", DataPropertyName = nameof(FetchedNewsItem.FeedName), FillWeight = 18 });
         _grid.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Title", DataPropertyName = nameof(FetchedNewsItem.Title), FillWeight = 32 });
         _grid.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Published", DataPropertyName = nameof(FetchedNewsItem.Published), FillWeight = 16 });
-        _grid.ShowCellToolTips = true;
+        _grid.ShowCellToolTips = false;
         _grid.CellFormatting += (_, e) =>
         {
             if (e.RowIndex < 0 || e.RowIndex >= _grid.Rows.Count)
@@ -135,12 +136,13 @@ public sealed class NewsForm : Form
                 }
             }
         };
-        _grid.CellToolTipTextNeeded += (_, e) =>
+        _grid.CellMouseEnter += (_, e) =>
         {
             if (e.RowIndex >= 0 && e.RowIndex < _grid.Rows.Count
                 && _grid.Rows[e.RowIndex].DataBoundItem is FetchedNewsItem item)
-                e.ToolTipText = GetSummaryTooltip(item.Summary);
+                _summaryToolTip.Show(item);
         };
+        _grid.CellMouseLeave += (_, _) => _summaryToolTip.Hide();
         _grid.CellDoubleClick += (_, e) => OpenSelectedRow(e.RowIndex);
 
         _feedFilter.SelectedIndexChanged += (_, _) => RefreshGrid();
