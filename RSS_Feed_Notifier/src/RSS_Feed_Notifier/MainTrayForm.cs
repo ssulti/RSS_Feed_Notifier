@@ -10,6 +10,7 @@ public sealed class MainTrayForm : Form
     private readonly NotificationService _notifications;
     private AppConfiguration _configuration;
     private readonly List<FetchedNewsItem> _fetchedNews = new();
+    private NewsForm? _newsForm;
     private bool _fetching;
     private bool _suppressNotificationsForInitialFetch = true;
     private Task _activeFetch = Task.CompletedTask;
@@ -79,14 +80,31 @@ public sealed class MainTrayForm : Form
         await FetchFeedsAsync();
         AutoHideExpiredNews();
         PermanentlyHideExpiredNews();
-        using var form = new NewsForm(
+        if (_newsForm is not null && !_newsForm.IsDisposed)
+        {
+            _newsForm.RefreshGrid();
+            if (_newsForm.WindowState == FormWindowState.Minimized)
+                _newsForm.WindowState = FormWindowState.Normal;
+            _newsForm.Show();
+            _newsForm.Activate();
+            _newsForm.BringToFront();
+            return;
+        }
+
+        var form = new NewsForm(
             _fetchedNews,
             _configuration.AutoHideNewsAfterMinutes,
             HideNewsUrl,
             _configurationManager,
             _configuration,
             FetchFeedsAsync);
-        form.ShowDialog(this);
+        _newsForm = form;
+        form.FormClosed += (_, _) =>
+        {
+            if (ReferenceEquals(_newsForm, form))
+                _newsForm = null;
+        };
+        form.Show(this);
     }
 
     private void ShowFeeds()
@@ -216,7 +234,7 @@ public sealed class MainTrayForm : Form
                 _ = _notifications.ShowAsync("RSS Feed Notifier",
                     $"You have {uniqueNewItems.Count} new news items. Select to view them.",
                     _configuration.NotificationTimeoutMilliseconds, ToolTipIcon.Info,
-                    onClicked: () => _ = ShowNewsAsync());
+                    onClicked: () => _ = ShowNewsAsync(), useApplicationIconAsImage: true);
             }
         }
         finally

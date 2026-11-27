@@ -9,6 +9,7 @@
     <ApplicationIcon>Assets/RSSFeedNotifier.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>
+    <None Update="Assets/RSSFeedNotifier.png" CopyToOutputDirectory="PreserveNewest" />
     <PackageReference Include="Microsoft.Toolkit.Uwp.Notifications" Version="7.1.3" />
   </ItemGroup>
 </Project>

@@ -36,7 +36,7 @@ public sealed class NotificationService
 
     public async Task ShowAsync(string title, string text, int timeoutMilliseconds = 5000,
         ToolTipIcon icon = ToolTipIcon.Info, string? link = null, Action? onClicked = null,
-        string? imageUrl = null)
+        string? imageUrl = null, bool useApplicationIconAsImage = false)
     {
         // Windows toast notifications remain in Notification Center after their on-screen banner disappears.
         var notificationId = Guid.NewGuid().ToString("N");
@@ -49,6 +49,12 @@ public sealed class NotificationService
                 .AddText(title)
                 .AddText(text);
             var imageUri = await CreateScaledNotificationImageAsync(imageUrl);
+            if (imageUri is null && useApplicationIconAsImage)
+            {
+                var iconPath = Path.Combine(AppContext.BaseDirectory, "Assets", "RSSFeedNotifier.png");
+                if (File.Exists(iconPath))
+                    imageUri = new Uri(iconPath);
+            }
             if (imageUri is not null)
                 builder.AddInlineImage(imageUri);
             builder.Show(_ => { });

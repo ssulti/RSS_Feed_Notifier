@@ -2,6 +2,11 @@
 
 ## 2026-11-28
 
+- Reused a single News window when opened from the tray menu or multiple-news toast activation.
+- Added the application icon image to multiple-new-news toast notifications.
+
+## 2026-11-28
+
 - Added feed name at the bottom of the custom News tooltip, plus local publication time and calculated item age below the title.
 - Dismissed the custom tooltip on item double-click, bulk mark-read, and when the pointer leaves the News window.
 

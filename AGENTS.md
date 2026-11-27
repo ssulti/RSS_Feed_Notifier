@@ -55,6 +55,7 @@
 ## News management
 
 - The News section filters unread and hidden items by All feeds or one selected feed.
+- Keep at most one News window instance; the tray menu and all notification activations must reactivate/reuse it instead of creating duplicates.
 - News history is kept to at most 500 items in memory.
 - News rows show a status dot, feed name, title, and publication date.
 - The Link column is hidden and unnecessary in the News view.
@@ -62,7 +63,7 @@
 - Opening or double-clicking a row launches the article URL in the default browser and marks it read and hidden.
 - Windows toast notifications remain in Notification Center after their on-screen banner disappears.
 - The first fetch after application startup is entirely silent while refreshing every enabled feed, updating LastSeen without issuing new-item or fetch-error notifications; the first fetch after adding a feed silently establishes its LastSeen baseline.
-- Newly detected items from a fetch are summarized into one notification; for multiple items, the notification states the number of new news items and clicking it opens the News screen.
+- Newly detected items from a fetch are summarized into one notification; for multiple items, the notification states the number of new news items, includes the application icon image, and clicking it opens/reuses the single News window.
 - Clicking a single-item new-item notification opens the article and marks the URL read and hidden in local storage.
 - Unread titles use bold font; read titles use regular font.
 - Unread rows display a red dot in a fixed status column.
