@@ -65,7 +65,12 @@ public sealed class FeedsForm : Form
         var remove = new Button { Text = "Remove", Width = 100, Left = 220, Top = 10 };
         remove.Click += (_, _) =>
         {
-            if (_grid.CurrentRow?.DataBoundItem is FeedConfiguration feed)
+            if (_grid.CurrentRow?.DataBoundItem is not FeedConfiguration feed) return;
+            var confirmation = MessageBox.Show(this,
+                $"Are you sure you want to remove the feed '{feed.Name}'?",
+                "Confirm feed removal", MessageBoxButtons.YesNo, MessageBoxIcon.Warning,
+                MessageBoxDefaultButton.Button2);
+            if (confirmation == DialogResult.Yes)
                 _source.Remove(feed);
         };
         var cancel = new Button { Text = "Cancel", Width = 100, Left = panel.Width - 210, Top = 10, Anchor = AnchorStyles.Top | AnchorStyles.Right };

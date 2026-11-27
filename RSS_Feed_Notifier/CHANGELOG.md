@@ -2,6 +2,10 @@
 
 ## 2026-11-28
 
+- Added a confirmation prompt before removing a selected feed.
+
+## 2026-11-28
+
 - Focused the URL input automatically when the Add Feed editor opens.
 
 ## 2026-11-28
