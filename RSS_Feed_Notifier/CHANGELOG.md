@@ -2,6 +2,10 @@
 
 ## 2026-11-28
 
+- Updated agent workflow to skip automatic application launches and commit each validated change using its changelog entry as the commit message.
+
+## 2026-11-28
+
 - Added a permanent-hide age setting (default 30 days) that removes older published items from News and persists their article URLs as hidden.
 - Moved **Start with Windows** to the first option in Settings.
 - Added configuration round-trip and default coverage for permanent-hide age.

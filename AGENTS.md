@@ -136,26 +136,23 @@
 - Test feed dropdown and News row behavior as testable helpers when UI automation is not available.
 - Build and test after every implementation change.
 
-## Build, launch, and validation workflow
+## Build, test, and launch-on-request workflow
 
 - After every code or configuration change:
   1. Compile the solution in Release mode.
   2. Run the complete test suite.
-  3. Launch the application unless the user explicitly instructs otherwise.
-- Default commands:
+  3. Do not launch the application automatically. Launch it only when the user explicitly requests it.
+- Default build/test commands:
   - `dotnet build RSS_Feed_Notifier.slnx -c Release`
   - `dotnet test RSS_Feed_Notifier.slnx -c Release --no-build`
-  - `dotnet run --project src/RSS_Feed_Notifier/RSS_Feed_Notifier.csproj -c Release`
-- Verify after launch that the main window remains hidden and the tray icon/menu is available.
-- Verify double-click and right-click tray behavior.
-- Verify News, Feeds, Settings, refresh, and Exit menu actions.
-- Verify the News dropdown and grid after actual fetches and filter changes.
-- If launch is blocked by the environment, report the platform or runtime limitation instead of assuming success.
+- When the user requests a launch, use `dotnet run --project src/RSS_Feed_Notifier/RSS_Feed_Notifier.csproj -c Release` and verify the main window remains hidden and the tray icon/menu is available.
+- When launched on request, verify double-click and right-click tray behavior, News/Feeds/Settings/refresh/Exit actions, and the News dropdown and grid after fetches and filter changes.
+- If a requested launch is blocked by the environment, report the platform or runtime limitation instead of assuming success.
 
 ## Maintenance and changelog
 
-- Update `CHANGELOG.md` for every change.
-- Refer to affected tests and fixes in changelog entries.
+- Update `CHANGELOG.md` for every change and refer to affected tests and fixes in changelog entries.
+- Commit each change to git after validation; use the corresponding changelog entry verbatim as the commit message.
 - Keep README and `AGENTS.md` synchronized with implemented behavior.
 - Do not leave previously removed Windows Forms UI types or obsolete duplicate implementations as active startup code.
 
