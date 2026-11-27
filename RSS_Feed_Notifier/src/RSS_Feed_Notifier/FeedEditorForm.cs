@@ -58,6 +58,8 @@ public sealed class FeedEditorForm : Form
         var cancel = new Button { Text = "Cancel", Width = 100, Left = 340, Top = 145 };
         cancel.Click += (_, _) => DialogResult = DialogResult.Cancel;
         Controls.AddRange(new Control[] { _save, cancel });
+        if (feed is null)
+            Shown += (_, _) => _url.Focus();
         if (configurationManager is not null && configuration is not null)
         {
             new WindowLayoutManager(configurationManager, configuration).Attach(this, feed is null ? "AddFeedEditor" : "EditFeedEditor");

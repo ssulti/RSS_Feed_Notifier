@@ -2,6 +2,10 @@
 
 ## 2026-11-28
 
+- Focused the URL input automatically when the Add Feed editor opens.
+
+## 2026-11-28
+
 - Updated agent workflow to skip automatic application launches and commit each validated change using its changelog entry as the commit message.
 
 ## 2026-11-28
