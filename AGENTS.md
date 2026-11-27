@@ -66,7 +66,7 @@
 - Clicking a single-item new-item notification opens the article and marks the URL read and hidden in local storage.
 - Unread titles use bold font; read titles use regular font.
 - Unread rows display a red dot in a fixed status column.
-- Summaries are not grid columns; hovering a News row shows a custom tooltip with wrapped summary text on the left (maximum 100 px wide) and an image on the right (maximum 100 × 100 px).
+- Summaries are not grid columns; hovering a News row shows a custom tooltip with the item title above in bold at two points larger than the summary, wrapped summary text on the left (maximum 200 px wide), and an image on the right (maximum 100 × 100 px).
 - The custom News tooltip uses the application icon as its image placeholder when the image URL is missing, empty, or unavailable; image download failures must not suppress the summary.
 - **Mark read** hides the currently shown unread items for All feeds or the selected feed.
 - **Show hidden news** includes read and hidden items in the grid.

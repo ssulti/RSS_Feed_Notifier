@@ -6,8 +6,9 @@ namespace RSSFeedNotifier;
 
 internal sealed class NewsSummaryToolTip : IDisposable
 {
-    private const int TextWidth = 100;
+    private const int TextWidth = 200;
     private const int ImageSize = 100;
+    private const int TooltipWidth = TextWidth + ImageSize + 28;
     private readonly DataGridView _owner;
     private readonly ToolTip _toolTip = new()
     {
@@ -94,23 +95,36 @@ internal sealed class NewsSummaryToolTip : IDisposable
     private void OnPopup(object? sender, PopupEventArgs e)
     {
         if (_item is null) return;
-        var text = NewsForm.GetSummaryTooltip(_item.Summary);
-        var maxHeight = Math.Max(100, Screen.FromPoint(Cursor.Position).WorkingArea.Height - 32);
-        var measured = TextRenderer.MeasureText(text, _owner.Font, new Size(TextWidth, maxHeight),
-            TextFormatFlags.WordBreak | TextFormatFlags.NoPadding);
-        e.ToolTipSize = new Size(TextWidth + ImageSize + 28,
-            Math.Max(ImageSize, Math.Min(measured.Height, maxHeight)) + 16);
+        var maxContentHeight = Math.Max(ImageSize, Screen.FromPoint(Cursor.Position).WorkingArea.Height - 48);
+        using var titleFont = new Font(_owner.Font.FontFamily, _owner.Font.Size + 2, FontStyle.Bold);
+        var titleSize = TextRenderer.MeasureText(_item.Title, titleFont,
+            new Size(TooltipWidth - 16, maxContentHeight), TextFormatFlags.WordBreak | TextFormatFlags.NoPadding);
+        var titleHeight = Math.Min(titleSize.Height, Math.Max(1, maxContentHeight - ImageSize - 4));
+        var summaryMaxHeight = Math.Max(1, maxContentHeight - titleHeight - 4);
+        var summarySize = TextRenderer.MeasureText(NewsForm.GetSummaryTooltip(_item.Summary), _owner.Font,
+            new Size(TextWidth, summaryMaxHeight), TextFormatFlags.WordBreak | TextFormatFlags.NoPadding);
+        var bodyHeight = Math.Max(ImageSize, Math.Min(summarySize.Height, summaryMaxHeight));
+        e.ToolTipSize = new Size(TooltipWidth, titleHeight + 4 + bodyHeight + 16);
     }
 
     private void OnDraw(object? sender, DrawToolTipEventArgs e)
     {
         e.DrawBackground();
+        var title = _item?.Title ?? string.Empty;
+        using var titleFont = new Font(_owner.Font.FontFamily, _owner.Font.Size + 2, FontStyle.Bold);
+        var titleBounds = new Rectangle(8, 8, TooltipWidth - 16, Math.Max(1, e.Bounds.Height - ImageSize - 20));
+        TextRenderer.DrawText(e.Graphics, title, titleFont, titleBounds, SystemColors.InfoText,
+            TextFormatFlags.WordBreak | TextFormatFlags.TextBoxControl | TextFormatFlags.NoPadding);
+
+        var titleHeight = TextRenderer.MeasureText(title, titleFont, new Size(TooltipWidth - 16, titleBounds.Height),
+            TextFormatFlags.WordBreak | TextFormatFlags.NoPadding).Height;
+        var contentY = 8 + Math.Min(titleHeight, titleBounds.Height) + 4;
         var text = _item is null ? e.ToolTipText : NewsForm.GetSummaryTooltip(_item.Summary);
-        var textBounds = new Rectangle(8, 8, TextWidth, Math.Max(1, e.Bounds.Height - 16));
+        var textBounds = new Rectangle(8, contentY, TextWidth, Math.Max(1, e.Bounds.Height - contentY - 8));
         TextRenderer.DrawText(e.Graphics, text, _owner.Font, textBounds, SystemColors.InfoText,
             TextFormatFlags.WordBreak | TextFormatFlags.TextBoxControl | TextFormatFlags.NoPadding);
 
-        var imageBounds = new Rectangle(TextWidth + 18, 8, ImageSize, ImageSize);
+        var imageBounds = new Rectangle(TextWidth + 18, contentY, ImageSize, ImageSize);
         var image = _image ?? _placeholder;
         var ratio = Math.Min((double)ImageSize / image.Width, (double)ImageSize / image.Height);
         var width = Math.Max(1, (int)Math.Round(image.Width * ratio));

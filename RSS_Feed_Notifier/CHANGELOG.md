@@ -2,6 +2,10 @@
 
 ## 2026-11-28
 
+- Widened the custom News tooltip summary area to 200 px and added a bold, two-point-larger item title above the summary and image.
+
+## 2026-11-28
+
 - Replaced the News grid's default summary tooltip with a custom wrapped-text and image preview; missing or unavailable images use the application icon.
 
 ## 2026-11-28
