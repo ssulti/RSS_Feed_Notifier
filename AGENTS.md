@@ -57,7 +57,9 @@
 - The News section filters unread and hidden items by All feeds or one selected feed.
 - Keep at most one News window instance; the tray menu and all notification activations must reactivate/reuse it instead of creating duplicates.
 - News history is kept to at most 500 items in memory.
-- News rows show a status dot, feed name, title, and publication date.
+- News rows show an unread red dot or favorite green tick in the status column, plus feed name, title, and publication date.
+- Right-clicking a News row offers Open, Mark Read, and Mark Favorite/Remove Favorite actions.
+- Favorites persist by normalized article URL, remain visible even when read/hidden items are otherwise hidden, and display a green tick.
 - The Link column is hidden and unnecessary in the News view.
 - A news item can be opened by clicking/double-clicking its row.
 - Opening or double-clicking a row launches the article URL in the default browser and marks it read and hidden.
@@ -125,7 +127,7 @@
 ## Configuration storage
 
 - Store JSON configuration at `%LOCALAPPDATA%\RSSFeedNotifier\config.json`.
-- Persist feeds, polling settings, notification settings, startup behavior, auto-hide settings, theme settings, read URLs, hidden URLs, window layouts, and grid widths.
+- Persist feeds, polling settings, notification settings, startup behavior, auto-hide settings, theme settings, read URLs, hidden URLs, favorite URLs, window layouts, and grid widths.
 - Missing or invalid configuration collections are initialized defensively.
 - JSON save operations should use atomic temporary-file replacement where practical.
 - Configuration load failures fall back to safe defaults.

@@ -24,6 +24,7 @@ public sealed class MainTrayForm : Form
         _configuration = _configurationManager.Load();
         _configuration.HiddenNewsUrls ??= new List<string>();
         _configuration.ReadNewsUrls ??= new List<string>();
+        _configuration.FavoriteNewsUrls ??= new List<string>();
         _applicationIcon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         _trayIcon = new NotifyIcon
         {
@@ -72,6 +73,7 @@ public sealed class MainTrayForm : Form
         _configuration = _configurationManager.Load();
         _configuration.HiddenNewsUrls ??= new List<string>();
         _configuration.ReadNewsUrls ??= new List<string>();
+        _configuration.FavoriteNewsUrls ??= new List<string>();
         ConfigureTimer();
     }
 
@@ -97,7 +99,8 @@ public sealed class MainTrayForm : Form
             HideNewsUrl,
             _configurationManager,
             _configuration,
-            FetchFeedsAsync);
+            FetchFeedsAsync,
+            SetNewsFavorite);
         _newsForm = form;
         form.FormClosed += (_, _) =>
         {
@@ -175,7 +178,9 @@ public sealed class MainTrayForm : Form
                             Published = item.Published,
                             ImageUrl = item.ImageUrl,
                             IsRead = isRead,
-                            IsHidden = isHidden
+                            IsHidden = isHidden,
+                            IsFavorite = !string.IsNullOrWhiteSpace(normalizedLink)
+                                && _configuration.FavoriteNewsUrls.Contains(normalizedLink, StringComparer.OrdinalIgnoreCase)
                         });
                     }
                     AutoHideExpiredNews();
@@ -265,6 +270,27 @@ public sealed class MainTrayForm : Form
         }
 
         NewsForm.OpenLink(normalized);
+    }
+
+    private void SetNewsFavorite(string? link, bool favorite)
+    {
+        if (string.IsNullOrWhiteSpace(link)) return;
+        var normalized = link.Trim();
+        _configuration.FavoriteNewsUrls ??= new List<string>();
+        if (favorite)
+        {
+            if (!_configuration.FavoriteNewsUrls.Contains(normalized, StringComparer.OrdinalIgnoreCase))
+                _configuration.FavoriteNewsUrls.Add(normalized);
+        }
+        else
+        {
+            _configuration.FavoriteNewsUrls.RemoveAll(url =>
+                string.Equals(url.Trim(), normalized, StringComparison.OrdinalIgnoreCase));
+        }
+        _configurationManager.Save(_configuration);
+        foreach (var item in _fetchedNews.Where(item =>
+            string.Equals(item.Link?.Trim(), normalized, StringComparison.OrdinalIgnoreCase)))
+            item.IsFavorite = favorite;
     }
 
     private void HideNewsUrl(string? link)

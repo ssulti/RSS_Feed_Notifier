@@ -19,6 +19,7 @@ public sealed class AppConfiguration
     public List<FeedConfiguration> Feeds { get; set; } = new();
     public List<string> HiddenNewsUrls { get; set; } = new();
     public List<string> ReadNewsUrls { get; set; } = new();
+    public List<string> FavoriteNewsUrls { get; set; } = new();
     public Dictionary<string, WindowLayout> WindowLayouts { get; set; } = new();
     public string ThemeMode { get; set; } = "System";
     public string CustomWindowColor { get; set; } = "#202020";

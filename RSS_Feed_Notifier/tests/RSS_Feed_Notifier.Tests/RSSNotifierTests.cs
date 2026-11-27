@@ -22,6 +22,7 @@ public sealed class RSSNotifierTests
                 PermanentlyHideNewsAfterDays = 60,
                 HiddenNewsUrls = new List<string> { "https://example.com/hidden" },
                 ReadNewsUrls = new List<string> { "https://example.com/read" },
+                FavoriteNewsUrls = new List<string> { "https://example.com/favorite" },
                 WindowLayouts = new Dictionary<string, WindowLayout>
                 {
                     ["News"] = new WindowLayout
@@ -47,6 +48,7 @@ public sealed class RSSNotifierTests
             Assert.Equal(60, loaded.PermanentlyHideNewsAfterDays);
             Assert.Contains("https://example.com/hidden", loaded.HiddenNewsUrls);
             Assert.Contains("https://example.com/read", loaded.ReadNewsUrls);
+            Assert.Contains("https://example.com/favorite", loaded.FavoriteNewsUrls);
             Assert.Equal(300, loaded.WindowLayouts["News"].GridColumnWidths["NewsGrid.1"]);
             Assert.Single(loaded.Feeds);
             Assert.Equal("News", loaded.Feeds[0].Name);
@@ -230,6 +232,8 @@ public sealed class RSSNotifierTests
 
         Assert.Equal("●", unread.Status);
         Assert.Equal(string.Empty, read.Status);
+        read.IsFavorite = true;
+        Assert.Equal("✓", read.Status);
     }
 
     [Fact]

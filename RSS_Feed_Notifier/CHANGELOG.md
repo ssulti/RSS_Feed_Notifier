@@ -2,6 +2,12 @@
 
 ## 2026-11-28
 
+- Added News row context actions to open, mark read, or toggle favorite.
+- Persisted favorite article URLs, kept favorites visible when read/hidden news is filtered, and marked favorites with a green tick.
+- Added configuration and status-marker test coverage for favorites.
+
+## 2026-11-28
+
 - Added JSON feed-list import/export in Settings; imports merge valid new feed URLs without duplicating configured feeds.
 - Widened Settings and moved vertically stacked OK/Cancel buttons to the top-right; placed feed import/export above Theme.
 - Added tests for feed JSON round-trips and URL-array imports.

@@ -8,6 +8,8 @@ public sealed class NewsForm : Form
     private readonly int _autoHideMinutes;
     private readonly Action<string?> _hideNewsUrl;
     private readonly Func<Task>? _refreshNews;
+    private readonly Action<string?, bool>? _setNewsFavorite;
+    private FetchedNewsItem? _contextNewsItem;
     private readonly ComboBox _feedFilter = new()
     {
         Dock = DockStyle.None,
@@ -35,12 +37,13 @@ public sealed class NewsForm : Form
 
     public NewsForm(IList<FetchedNewsItem> news, int autoHideMinutes = 0, Action<string?>? hideNewsUrl = null,
         ConfigurationManager? configurationManager = null, AppConfiguration? configuration = null,
-        Func<Task>? refreshNews = null)
+        Func<Task>? refreshNews = null, Action<string?, bool>? setNewsFavorite = null)
     {
         _news = news;
         _autoHideMinutes = Math.Max(0, autoHideMinutes);
         _hideNewsUrl = hideNewsUrl ?? (_ => { });
         _refreshNews = refreshNews;
+        _setNewsFavorite = setNewsFavorite;
         _summaryToolTip = new NewsSummaryToolTip(_grid);
         MouseLeave += (_, _) =>
         {
@@ -132,10 +135,10 @@ public sealed class NewsForm : Form
 
             if (e.ColumnIndex == statusColumn.Index)
             {
-                e.Value = item.IsRead ? string.Empty : "●";
+                e.Value = item.Status;
                 if (e.CellStyle is not null)
                 {
-                    e.CellStyle.ForeColor = Color.Red;
+                    e.CellStyle.ForeColor = item.IsFavorite ? Color.ForestGreen : Color.Red;
                     e.CellStyle.Font = new Font(regularFont, FontStyle.Bold);
                     e.CellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
                 }
@@ -148,6 +151,49 @@ public sealed class NewsForm : Form
                 _summaryToolTip.Show(item);
         };
         _grid.CellMouseLeave += (_, _) => _summaryToolTip.Hide();
+        _grid.CellMouseDown += (_, e) =>
+        {
+            if (e.Button != MouseButtons.Right || e.RowIndex < 0 || e.RowIndex >= _grid.Rows.Count) return;
+            _summaryToolTip.Hide();
+            _contextNewsItem = _grid.Rows[e.RowIndex].DataBoundItem as FetchedNewsItem;
+            _grid.ClearSelection();
+            _grid.Rows[e.RowIndex].Selected = true;
+            if (e.ColumnIndex >= 0)
+                _grid.CurrentCell = _grid.Rows[e.RowIndex].Cells[e.ColumnIndex];
+        };
+        var openMenuItem = new ToolStripMenuItem("Open");
+        openMenuItem.Click += (_, _) =>
+        {
+            if (_contextNewsItem is not null)
+                OpenNewsItem(_contextNewsItem);
+        };
+        var markReadMenuItem = new ToolStripMenuItem("Mark Read");
+        markReadMenuItem.Click += (_, _) =>
+        {
+            if (_contextNewsItem is null) return;
+            _summaryToolTip.Hide();
+            HideItem(_contextNewsItem);
+            RefreshGrid();
+        };
+        var favoriteMenuItem = new ToolStripMenuItem("Mark Favorite");
+        favoriteMenuItem.Click += (_, _) =>
+        {
+            if (_contextNewsItem is null) return;
+            _summaryToolTip.Hide();
+            _contextNewsItem.IsFavorite = !_contextNewsItem.IsFavorite;
+            _setNewsFavorite?.Invoke(_contextNewsItem.Link, _contextNewsItem.IsFavorite);
+            RefreshGrid();
+        };
+        var rowMenu = new ContextMenuStrip();
+        rowMenu.Items.AddRange(new ToolStripItem[] { openMenuItem, markReadMenuItem, favoriteMenuItem });
+        rowMenu.Opening += (_, e) =>
+        {
+            if (_contextNewsItem is null)
+                e.Cancel = true;
+            else
+                favoriteMenuItem.Text = _contextNewsItem.IsFavorite ? "Remove Favorite" : "Mark Favorite";
+        };
+        _grid.ContextMenuStrip = rowMenu;
         _grid.CellDoubleClick += (_, e) => OpenSelectedRow(e.RowIndex);
 
         _feedFilter.SelectedIndexChanged += (_, _) => RefreshGrid();
@@ -180,7 +226,7 @@ public sealed class NewsForm : Form
     {
         var selectedKey = (_feedFilter.SelectedItem as FeedFilter)?.Key;
         var feeds = _news
-            .Where(n => _showHidden.Checked || !n.IsHidden)
+            .Where(n => n.IsFavorite || _showHidden.Checked || !n.IsHidden)
             .GroupBy(n => new { n.FeedKey, n.FeedName })
             .Select(g => g.Key)
             .OrderBy(f => f.FeedName)
@@ -205,7 +251,7 @@ public sealed class NewsForm : Form
         var selected = _feedFilter.SelectedItem as FeedFilter;
         var feedKey = selected?.Key;
         var rows = _news
-            .Where(n => _showHidden.Checked || !n.IsHidden)
+            .Where(n => n.IsFavorite || _showHidden.Checked || !n.IsHidden)
             .Where(n => feedKey == null || n.FeedKey == feedKey)
             .OrderByDescending(n => n.Published)
             .ThenBy(n => n.FeedName)
@@ -257,14 +303,17 @@ public sealed class NewsForm : Form
     private void OpenSelectedRow(int rowIndex)
     {
         if (rowIndex < 0 || rowIndex >= _grid.Rows.Count) return;
-        _summaryToolTip.Hide();
         if (_grid.Rows[rowIndex].DataBoundItem is FetchedNewsItem item)
-        {
-            if (!item.IsHidden)
-                HideItem(item);
-            RefreshGrid();
-            OpenLink(item.Link);
-        }
+            OpenNewsItem(item);
+    }
+
+    private void OpenNewsItem(FetchedNewsItem item)
+    {
+        _summaryToolTip.Hide();
+        if (!item.IsHidden)
+            HideItem(item);
+        RefreshGrid();
+        OpenLink(item.Link);
     }
 
     public static string GetSummaryTooltip(string? summary)

@@ -6,7 +6,8 @@ public sealed class FetchedNewsItem
     public required string FeedKey { get; init; }
     public bool IsRead { get; set; }
     public bool IsHidden { get; set; }
-    public string Status => IsRead ? string.Empty : "●";
+    public bool IsFavorite { get; set; }
+    public string Status => IsFavorite ? "✓" : IsRead ? string.Empty : "●";
     public required string Title { get; init; }
     public required string Summary { get; init; }
     public string? Link { get; init; }
