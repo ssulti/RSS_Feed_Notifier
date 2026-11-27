@@ -56,6 +56,43 @@ public sealed class RSSNotifierTests
     }
 
     [Fact]
+    public void FeedImportExport_RoundTripsFeedUrlsAndOptions()
+    {
+        var path = Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".json");
+        try
+        {
+            var feeds = new List<FeedConfiguration>
+            {
+                new() { Name = "Example", Url = "https://example.com/feed", Enabled = false }
+            };
+            FeedImportExport.Export(path, feeds);
+
+            var imported = FeedImportExport.Import(path);
+
+            var feed = Assert.Single(imported);
+            Assert.Equal("Example", feed.Name);
+            Assert.Equal("https://example.com/feed", feed.Url);
+            Assert.False(feed.Enabled);
+            Assert.Null(feed.LastSeenId);
+        }
+        finally { if (File.Exists(path)) File.Delete(path); }
+    }
+
+    [Fact]
+    public void FeedImportExport_ImportsArrayOfUrlStrings()
+    {
+        var path = Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".json");
+        try
+        {
+            File.WriteAllText(path, "[\"https://example.com/feed\"]");
+            var feed = Assert.Single(FeedImportExport.Import(path));
+            Assert.Equal("example.com", feed.Name);
+            Assert.Equal("https://example.com/feed", feed.Url);
+        }
+        finally { if (File.Exists(path)) File.Delete(path); }
+    }
+
+    [Fact]
     public async Task Parser_ReadsRssItems()
     {
         var xml = """

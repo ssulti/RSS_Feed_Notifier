@@ -21,7 +21,7 @@ When the application starts, it immediately fetches every enabled RSS feed befor
 ## Usage
 
 - Double-click the tray icon or select **News** to refresh feeds and view fetched RSS news, filter by a specific feed, mark items read, optionally show hidden items, and open an item's link in the default browser.
-- The Settings window is sized to show all settings and custom color controls. Use **Settings** to choose Custom, Light, Dark, or System appearance and set custom window, grid, and text colors.
+- The Settings window is sized to show all settings and custom color controls. Use **Settings** to choose Custom, Light, Dark, or System appearance, set custom window/grid/text colors, and import/export feeds as JSON.
 - Use **Settings** to automatically mark as read and hide news older than the configured number of days from publication; use 0 to disable it. A separate permanent-hide age (30 days by default) removes older items from News and keeps their article URLs hidden. Notification timeout is configured in seconds.
 - News toolbar controls use shared vertical middle-line alignment; use **Refresh** in the News window to fetch and reload the news grid.
 - Double-click or open a news row to mark it read and hide it; hovering over the row shows its summary.

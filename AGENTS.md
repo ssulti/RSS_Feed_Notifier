@@ -50,7 +50,7 @@
 - A missing feed name falls back to the URL host.
 - Added and edited URLs are trimmed and validated as HTTP or HTTPS.
 - Saving feed changes replaces the configured feed list and triggers a feed refresh.
-- Settings must fit all controls and the OK/Cancel actions in the visible window.
+- Settings must fit all controls; place Import/Export feeds above Theme, with vertically stacked OK then Cancel buttons in the top-right.
 
 ## News management
 
@@ -106,6 +106,7 @@
 - Auto-hide news delay is configured in days (0 to 365); `0` disables auto-hiding. Items with a publication date older than the cutoff are marked read and hidden.
 - Permanently hide/ignore age is configurable from 1 to 3650 days and defaults to 30. Items older than this publication-date cutoff are marked read, their URLs are saved hidden, and the items are removed from the News list even when hidden items are shown.
 - The **Start with Windows** checkbox is the first option in Settings.
+- Settings imports and exports feed name, URL, and enabled state as indented JSON; imports accept arrays of URL strings or feed objects and merge new URLs without duplicating configured feeds.
 - Appearance modes are **Custom**, **Light**, **Dark**, and **System**.
 - Custom mode provides window, grid, and text color selectors.
 - Theme selection is applied to application windows and grid/control areas and persisted in configuration.

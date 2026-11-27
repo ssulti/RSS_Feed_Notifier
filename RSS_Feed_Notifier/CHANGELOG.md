@@ -2,6 +2,12 @@
 
 ## 2026-11-28
 
+- Added JSON feed-list import/export in Settings; imports merge valid new feed URLs without duplicating configured feeds.
+- Widened Settings and moved vertically stacked OK/Cancel buttons to the top-right; placed feed import/export above Theme.
+- Added tests for feed JSON round-trips and URL-array imports.
+
+## 2026-11-28
+
 - Reused a single News window when opened from the tray menu or multiple-news toast activation.
 - Added the application icon image to multiple-new-news toast notifications.
 
