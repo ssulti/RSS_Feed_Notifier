@@ -44,9 +44,9 @@
 ## Feed management
 
 - **Feeds** provides Add, Edit, Remove, and Save actions.
-- Feed records contain name, URL, enabled state, last-seen item ID, and the UTC time of the latest successful feed update that returned new items.
-- Feeds grid shows the latest new-items update time as its final column; feeds with no such update show Never.
-- Add/Edit uses a dedicated feed editor with name, URL, and enabled controls; the Add editor opens with the URL field focused.
+- Feed records contain name, URL, enabled state, per-feed **Show In Notifications** preference (default true), last-seen item ID, and the UTC time of the latest successful feed update that returned new items.
+- Feeds grid shows a green notification-enabled tick in its leftmost column and the latest new-items update time as its final column; feeds with no such update show Never.
+- Add/Edit uses a dedicated feed editor with name, URL, enabled, and **Show In Notifications** controls; the Add editor opens with the URL field focused.
 - Pressing Enter or adding a feed with an empty name attempts to fetch the feed title; one Add press completes the operation after the lookup.
 - A missing feed name falls back to the URL host.
 - Added and edited URLs are trimmed and validated as HTTP or HTTPS.
@@ -67,7 +67,7 @@
 - Opening or double-clicking a row launches the article URL in the default browser and marks it read and hidden.
 - Windows toast notifications remain in Notification Center after their on-screen banner disappears.
 - The first fetch after application startup is entirely silent while refreshing every enabled feed, updating LastSeen without issuing new-item or fetch-error notifications; the first fetch after adding a feed silently establishes its LastSeen baseline.
-- Newly detected items from a fetch are summarized into one notification; for multiple items, the notification states the number of new news items, includes the application icon image, and clicking it opens/reuses the single News window.
+- Newly detected items from notification-enabled feeds are summarized into one notification; disabled feeds still update LastSeen but do not contribute items to notifications. For multiple items, the notification states the number of new news items, includes the application icon image, and clicking it opens/reuses the single News window.
 - Clicking a single-item new-item notification opens the article, marks the URL read and hidden in local storage, and immediately refreshes the open News grid to show its read state.
 - Unread titles use bold font; read titles use regular font.
 - Unread rows display a red dot in a fixed status column.
@@ -110,7 +110,7 @@
 - Auto-hide news delay is configured in days (0 to 365); `0` disables auto-hiding. Items with a publication date older than the cutoff are marked read and hidden.
 - Permanently hide/ignore age is configurable from 1 to 3650 days and defaults to 30. Items older than this publication-date cutoff are marked read, their URLs are saved hidden, and the items are removed from the News list even when hidden items are shown.
 - The **Start with Windows** checkbox is the first option in Settings.
-- Settings imports and exports feed name, URL, and enabled state as indented JSON; imports accept arrays of URL strings or feed objects and merge new URLs without duplicating configured feeds. Imported changes are applied when Settings is confirmed with OK.
+- Settings imports and exports feed name, URL, enabled, and notification state as indented JSON; imports accept arrays of URL strings or feed objects and merge new URLs without duplicating configured feeds. Missing notification state defaults to enabled. Imported changes are applied when Settings is confirmed with OK. Imported changes are applied when Settings is confirmed with OK.
 - Appearance modes are **Custom**, **Light**, **Dark**, and **System**.
 - Custom mode provides window, grid, and text color selectors.
 - Theme selection is applied to application windows and grid/control areas and persisted in configuration.
@@ -137,7 +137,7 @@
 ## Testing requirements
 
 - Use xUnit and xUnit runner packages for automated tests.
-- Test configuration round trips and default values, including favorite URLs and permanent-hide age.
+- Test configuration round trips and default values, including favorite URLs, permanent-hide age, and the default-enabled feed notification preference.
 - Test feed JSON import/export round trips and URL-array imports.
 - Test favorite status markers and persistence.
 - Test RSS 2.0 and Atom parsing, feed-name lookup, invalid URLs, image URL extraction, and article URL validation.

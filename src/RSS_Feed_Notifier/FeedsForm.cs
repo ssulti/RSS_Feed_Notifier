@@ -19,8 +19,8 @@ public sealed class FeedsForm : Form
 
         var clone = _configuration.Feeds.Select(f => new FeedConfiguration
         {
-            Name = f.Name, Url = f.Url, Enabled = f.Enabled, LastSeenId = f.LastSeenId,
-            LastNewItemsUpdateUtc = f.LastNewItemsUpdateUtc
+            Name = f.Name, Url = f.Url, Enabled = f.Enabled, ShowInNotifications = f.ShowInNotifications,
+            LastSeenId = f.LastSeenId, LastNewItemsUpdateUtc = f.LastNewItemsUpdateUtc
         }).ToList();
         _source.DataSource = clone;
         _grid.DataSource = _source;
@@ -33,7 +33,17 @@ public sealed class FeedsForm : Form
         _grid.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
         _grid.CellFormatting += (_, e) =>
         {
-            if (_grid.Columns[e.ColumnIndex].DataPropertyName == nameof(FeedConfiguration.LastNewItemsUpdateUtc))
+            if (_grid.Columns[e.ColumnIndex].DataPropertyName == nameof(FeedConfiguration.NotificationIndicator))
+            {
+                e.Value = e.Value?.ToString();
+                if (e.CellStyle is not null)
+                {
+                    e.CellStyle.ForeColor = Color.ForestGreen;
+                    e.CellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
+                }
+                e.FormattingApplied = true;
+            }
+            else if (_grid.Columns[e.ColumnIndex].DataPropertyName == nameof(FeedConfiguration.LastNewItemsUpdateUtc))
             {
                 e.Value = e.Value is DateTimeOffset timestamp ? timestamp.ToLocalTime().ToString("g") : "Never";
                 e.FormattingApplied = true;
@@ -59,6 +69,7 @@ public sealed class FeedsForm : Form
                 current.Name = replacement.Name;
                 current.Url = replacement.Url;
                 current.Enabled = replacement.Enabled;
+                current.ShowInNotifications = replacement.ShowInNotifications;
                 current.LastNewItemsUpdateUtc = replacement.LastNewItemsUpdateUtc;
                 _grid.Refresh();
             }
@@ -90,6 +101,19 @@ public sealed class FeedsForm : Form
 
         if (_grid.Columns.Contains(nameof(FeedConfiguration.LastSeenId)))
             _grid.Columns[nameof(FeedConfiguration.LastSeenId)].Visible = false;
+        if (_grid.Columns.Contains(nameof(FeedConfiguration.ShowInNotifications)))
+            _grid.Columns[nameof(FeedConfiguration.ShowInNotifications)].Visible = false;
+        if (_grid.Columns.Contains(nameof(FeedConfiguration.NotificationIndicator)))
+        {
+            var notifyColumn = _grid.Columns[nameof(FeedConfiguration.NotificationIndicator)];
+            notifyColumn.HeaderText = "Notify";
+            notifyColumn.Width = 40;
+            notifyColumn.MinimumWidth = 40;
+            notifyColumn.AutoSizeMode = DataGridViewAutoSizeColumnMode.None;
+            notifyColumn.Resizable = DataGridViewTriState.False;
+            notifyColumn.SortMode = DataGridViewColumnSortMode.NotSortable;
+            notifyColumn.DisplayIndex = 0;
+        }
         if (_grid.Columns.Contains(nameof(FeedConfiguration.LastNewItemsUpdateUtc)))
         {
             var updatedColumn = _grid.Columns[nameof(FeedConfiguration.LastNewItemsUpdateUtc)];

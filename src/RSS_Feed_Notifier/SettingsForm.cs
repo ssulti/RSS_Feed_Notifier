@@ -84,6 +84,7 @@ public sealed class SettingsForm : Form
         Name = feed.Name,
         Url = feed.Url,
         Enabled = feed.Enabled,
+        ShowInNotifications = feed.ShowInNotifications,
         LastSeenId = feed.LastSeenId,
         LastNewItemsUpdateUtc = feed.LastNewItemsUpdateUtc
     };

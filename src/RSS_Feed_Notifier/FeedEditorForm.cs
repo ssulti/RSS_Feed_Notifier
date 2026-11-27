@@ -6,13 +6,14 @@ public sealed class FeedEditorForm : Form
     private readonly TextBox _name = new() { Left = 110, Top = 20, Width = 330 };
     private readonly TextBox _url = new() { Left = 110, Top = 60, Width = 330 };
     private readonly CheckBox _enabled = new() { Text = "Enabled", Left = 110, Top = 100, Width = 200, Checked = true };
-    private readonly Button _save = new() { Text = "Save", Width = 100, Left = 235, Top = 145 };
+    private readonly CheckBox _showInNotifications = new() { Text = "Show In Notifications", Left = 110, Top = 130, Width = 250, Checked = true };
+    private readonly Button _save = new() { Text = "Save", Width = 100, Left = 235, Top = 175 };
 
     public FeedEditorForm(FeedConfiguration? feed = null, ConfigurationManager? configurationManager = null, AppConfiguration? configuration = null)
     {
         Text = feed is null ? "Add RSS Feed" : "Edit RSS Feed";
         _save.Text = feed is null ? "Add" : "Save";
-        Size = new Size(480, 220);
+        Size = new Size(480, 250);
         FormBorderStyle = FormBorderStyle.FixedDialog;
         MaximizeBox = false;
         MinimizeBox = false;
@@ -24,13 +25,14 @@ public sealed class FeedEditorForm : Form
             _name.Text = feed.Name;
             _url.Text = feed.Url;
             _enabled.Checked = feed.Enabled;
+            _showInNotifications.Checked = feed.ShowInNotifications;
         }
 
         Controls.AddRange(new Control[]
         {
             new Label { Text = "Name:", Left = 20, Top = 23, Width = 80 }, _name,
             new Label { Text = "URL:", Left = 20, Top = 63, Width = 80 }, _url,
-            _enabled
+            _enabled, _showInNotifications
         });
         _url.KeyDown += async (_, e) =>
         {
@@ -56,7 +58,7 @@ public sealed class FeedEditorForm : Form
             }
             finally { _save.Enabled = true; }
         };
-        var cancel = new Button { Text = "Cancel", Width = 100, Left = 340, Top = 145 };
+        var cancel = new Button { Text = "Cancel", Width = 100, Left = 340, Top = 175 };
         cancel.Click += (_, _) => DialogResult = DialogResult.Cancel;
         Controls.AddRange(new Control[] { _save, cancel });
         if (feed is null)
@@ -72,7 +74,8 @@ public sealed class FeedEditorForm : Form
     {
         Name = _name.Text.Trim(),
         Url = _url.Text.Trim(),
-        Enabled = _enabled.Checked
+        Enabled = _enabled.Checked,
+        ShowInNotifications = _showInNotifications.Checked
     };
 
     private async Task FetchNameAsync()

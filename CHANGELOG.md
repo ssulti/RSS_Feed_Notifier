@@ -2,6 +2,11 @@
 
 ## 2026-11-28
 
+- Added a default-enabled per-feed notification preference to Add/Edit, suppressed new-item notifications from opted-out feeds, and displayed notification eligibility with a green tick in the Feeds grid.
+- Included the notification preference in feed JSON import/export and added persistence/default tests.
+
+## 2026-11-28
+
 - Moved the solution, application, tests, and supporting files from RSS_Feed_Notifier/ to the repository root beside AGENTS.md.
 
 ## 2026-11-28

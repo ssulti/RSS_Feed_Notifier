@@ -1,6 +1,6 @@
 # RSS Feed Notifier
 
-A Windows system-tray application that periodically reads RSS 2.0 and Atom feeds and displays new items with Windows balloon notifications.
+A Windows system-tray application that periodically reads RSS 2.0 and Atom feeds and displays new items with persistent Windows toast notifications.
 
 ## Build
 
@@ -12,7 +12,7 @@ dotnet build RSS_Feed_Notifier.slnx -c Release
 dotnet test RSS_Feed_Notifier.slnx -c Release
 ```
 
-Run `src/RSS_Feed_Notifier/bin/Release/net8.0-windows/RSSFeedNotifier.exe`.
+Run `src/RSS_Feed_Notifier/bin/Release/net8.0-windows10.0.17763.0/RSSFeedNotifier.exe`.
 
 ## Startup behavior
 
@@ -29,7 +29,7 @@ When the application starts, it immediately fetches every enabled RSS feed befor
 - Notifications include a feed item image, scaled to a maximum longest side of 80 pixels when an image URL is available.
 - Read and hidden article URLs are permanently stored and matched across RSS feeds, so a shared article keeps its read status.
 - Tables use the full working-screen width by default and retain saved column widths afterward.
-- Select **Feeds** to add or edit feeds using the feed editor. Enter or leave the URL field to fetch the feed name automatically.
+- Select **Feeds** to add or edit feeds using the feed editor. Choose **Show In Notifications** per feed to control new-item alerts (enabled by default); the Feeds grid shows a green tick for feeds that notify. Enter or leave the URL field to fetch the feed name automatically.
 - Window sizes, positions, and grid column widths are remembered across sessions.
 - Select **Settings** to configure polling, notification duration, and startup behavior. The entire initial startup fetch is silent (including errors), and first-time feed fetches silently establish the feed baseline; later new items use persistent Windows notifications. Multiple new items are summarized with their count, and selecting that notification opens News.
 - Select **Check now** to fetch feeds immediately.

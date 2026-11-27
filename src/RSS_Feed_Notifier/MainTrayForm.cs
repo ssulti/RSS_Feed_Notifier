@@ -218,7 +218,10 @@ public sealed class MainTrayForm : Form
                         var count = previousIndex >= 0 ? previousIndex : 1;
                         if (count > 0)
                             feed.LastNewItemsUpdateUtc = DateTimeOffset.UtcNow;
-                        foreach (var item in suppressNotifications ? Enumerable.Empty<FeedItem>() : items.Take(count))
+                        var itemsToNotify = suppressNotifications || !feed.ShowInNotifications
+                            ? Enumerable.Empty<FeedItem>()
+                            : items.Take(count);
+                        foreach (var item in itemsToNotify)
                         {
                             var row = _fetchedNews.FirstOrDefault(news =>
                                 !string.IsNullOrWhiteSpace(item.Link)

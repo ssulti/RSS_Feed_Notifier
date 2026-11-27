@@ -35,6 +35,7 @@ public sealed class RSSNotifierTests
                 Feeds = new() { new FeedConfiguration
                 {
                     Name = "News", Url = "https://example.com/rss", Enabled = true,
+                    ShowInNotifications = false,
                     LastNewItemsUpdateUtc = DateTimeOffset.Parse("2025-11-20T10:00:00Z")
                 } }
             };
@@ -52,6 +53,7 @@ public sealed class RSSNotifierTests
             Assert.Equal(300, loaded.WindowLayouts["News"].GridColumnWidths["NewsGrid.1"]);
             Assert.Single(loaded.Feeds);
             Assert.Equal("News", loaded.Feeds[0].Name);
+            Assert.False(loaded.Feeds[0].ShowInNotifications);
             Assert.Equal(DateTimeOffset.Parse("2025-11-20T10:00:00Z"), loaded.Feeds[0].LastNewItemsUpdateUtc);
         }
         finally { if (File.Exists(path)) File.Delete(path); }
@@ -65,7 +67,7 @@ public sealed class RSSNotifierTests
         {
             var feeds = new List<FeedConfiguration>
             {
-                new() { Name = "Example", Url = "https://example.com/feed", Enabled = false }
+                new() { Name = "Example", Url = "https://example.com/feed", Enabled = false, ShowInNotifications = false }
             };
             FeedImportExport.Export(path, feeds);
 
@@ -75,6 +77,7 @@ public sealed class RSSNotifierTests
             Assert.Equal("Example", feed.Name);
             Assert.Equal("https://example.com/feed", feed.Url);
             Assert.False(feed.Enabled);
+            Assert.False(feed.ShowInNotifications);
             Assert.Null(feed.LastSeenId);
         }
         finally { if (File.Exists(path)) File.Delete(path); }
@@ -90,6 +93,7 @@ public sealed class RSSNotifierTests
             var feed = Assert.Single(FeedImportExport.Import(path));
             Assert.Equal("example.com", feed.Name);
             Assert.Equal("https://example.com/feed", feed.Url);
+            Assert.True(feed.ShowInNotifications);
         }
         finally { if (File.Exists(path)) File.Delete(path); }
     }

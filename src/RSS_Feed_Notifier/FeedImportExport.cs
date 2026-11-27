@@ -9,7 +9,8 @@ public static class FeedImportExport
     public static void Export(string path, IEnumerable<FeedConfiguration> feeds)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(path);
-        var exportItems = feeds.Select(feed => new FeedExportItem(feed.Name, feed.Url, feed.Enabled)).ToList();
+        var exportItems = feeds.Select(feed => new FeedExportItem(
+            feed.Name, feed.Url, feed.Enabled, feed.ShowInNotifications)).ToList();
         File.WriteAllText(path, JsonSerializer.Serialize(exportItems, JsonOptions));
     }
 
@@ -33,6 +34,7 @@ public static class FeedImportExport
             string? name = null;
             string? url;
             var enabled = true;
+            var showInNotifications = true;
             if (element.ValueKind == JsonValueKind.String)
             {
                 url = element.GetString();
@@ -47,6 +49,9 @@ public static class FeedImportExport
                 if (TryGetProperty(element, "enabled", out var enabledElement)
                     && (enabledElement.ValueKind == JsonValueKind.True || enabledElement.ValueKind == JsonValueKind.False))
                     enabled = enabledElement.GetBoolean();
+                if (TryGetProperty(element, "showInNotifications", out var showNotificationsElement)
+                    && (showNotificationsElement.ValueKind == JsonValueKind.True || showNotificationsElement.ValueKind == JsonValueKind.False))
+                    showInNotifications = showNotificationsElement.GetBoolean();
             }
             else
             {
@@ -64,7 +69,8 @@ public static class FeedImportExport
             {
                 Name = string.IsNullOrWhiteSpace(name) ? uri.Host : name.Trim(),
                 Url = url,
-                Enabled = enabled
+                Enabled = enabled,
+                ShowInNotifications = showInNotifications
             });
         }
         return result;
@@ -84,5 +90,5 @@ public static class FeedImportExport
         return false;
     }
 
-    private sealed record FeedExportItem(string Name, string Url, bool Enabled);
+    private sealed record FeedExportItem(string Name, string Url, bool Enabled, bool ShowInNotifications);
 }
