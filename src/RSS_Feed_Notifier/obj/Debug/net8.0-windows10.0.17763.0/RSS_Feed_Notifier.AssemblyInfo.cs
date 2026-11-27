@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("RSSFeedNotifier")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+8e44197f9c057f99e4330695d5b84b53cc7c95a2")]
 [assembly: System.Reflection.AssemblyProductAttribute("RSSFeedNotifier")]
 [assembly: System.Reflection.AssemblyTitleAttribute("RSSFeedNotifier")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

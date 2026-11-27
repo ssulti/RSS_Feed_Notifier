@@ -554,11 +554,11 @@
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "D:\\Works\\Develop\\OpenCode\\RSS_Feed_Notifier\\RSS_Feed_Notifier\\src\\RSS_Feed_Notifier\\RSS_Feed_Notifier.csproj",
+      "projectUniqueName": "D:\\Works\\Develop\\OpenCode\\RSS_Feed_Notifier\\src\\RSS_Feed_Notifier\\RSS_Feed_Notifier.csproj",
       "projectName": "RSSFeedNotifier",
-      "projectPath": "D:\\Works\\Develop\\OpenCode\\RSS_Feed_Notifier\\RSS_Feed_Notifier\\src\\RSS_Feed_Notifier\\RSS_Feed_Notifier.csproj",
+      "projectPath": "D:\\Works\\Develop\\OpenCode\\RSS_Feed_Notifier\\src\\RSS_Feed_Notifier\\RSS_Feed_Notifier.csproj",
       "packagesPath": "C:\\Users\\samis\\.nuget\\packages\\",
-      "outputPath": "D:\\Works\\Develop\\OpenCode\\RSS_Feed_Notifier\\RSS_Feed_Notifier\\src\\RSS_Feed_Notifier\\obj\\",
+      "outputPath": "D:\\Works\\Develop\\OpenCode\\RSS_Feed_Notifier\\src\\RSS_Feed_Notifier\\obj\\",
       "projectStyle": "PackageReference",
       "configFilePaths": [
         "C:\\Users\\samis\\AppData\\Roaming\\NuGet\\NuGet.Config"
