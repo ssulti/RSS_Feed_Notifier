@@ -2,6 +2,21 @@ namespace RSSFeedNotifier;
 
 public sealed class FeedEditorForm : Form
 {
+    public const int MinimumEditorHeight = 270;
+
+    public static int GetReducedEditorHeight(int savedHeight)
+    {
+        if (savedHeight <= 0) return MinimumEditorHeight;
+
+        var heightAfterSixty = savedHeight - 60;
+        if (heightAfterSixty >= MinimumEditorHeight) return heightAfterSixty;
+
+        var heightAfterFifty = savedHeight - 50;
+        if (heightAfterFifty >= MinimumEditorHeight) return heightAfterFifty;
+
+        return Math.Max(savedHeight, MinimumEditorHeight);
+    }
+
     private readonly RSSFeedParser _parser = new();
     private readonly TextBox _name = new() { Left = 110, Top = 20, Width = 330 };
     private readonly TextBox _url = new() { Left = 110, Top = 60, Width = 330 };
@@ -13,8 +28,8 @@ public sealed class FeedEditorForm : Form
     {
         Text = feed is null ? "Add RSS Feed" : "Edit RSS Feed";
         _save.Text = feed is null ? "Add" : "Save";
-        Size = new Size(480, 330);
-        MinimumSize = new Size(480, 330);
+        Size = new Size(480, MinimumEditorHeight);
+        MinimumSize = new Size(480, MinimumEditorHeight);
         FormBorderStyle = FormBorderStyle.FixedDialog;
         MaximizeBox = false;
         MinimizeBox = false;

@@ -220,6 +220,17 @@ public sealed class RSSNotifierTests
         Assert.Equal(700, size.Height);
     }
 
+    [Theory]
+    [InlineData(330, 270)]
+    [InlineData(320, 270)]
+    [InlineData(280, 280)]
+    [InlineData(250, 270)]
+    [InlineData(0, 270)]
+    public void FeedEditorReducedHeightKeepsButtonsVisible(int savedHeight, int expectedHeight)
+    {
+        Assert.Equal(expectedHeight, FeedEditorForm.GetReducedEditorHeight(savedHeight));
+    }
+
     [Fact]
     public void NewsReadStateProvidesStatusMarker()
     {

@@ -17,6 +17,9 @@ public sealed class WindowLayoutManager
         var hasSavedLayout = _configuration.WindowLayouts.TryGetValue(windowName, out var layout);
         layout ??= new WindowLayout();
 
+        if (windowName is "AddFeedEditor" or "EditFeedEditor" && hasSavedLayout)
+            layout.Height = FeedEditorForm.GetReducedEditorHeight(layout.Height);
+
         if (!hasSavedLayout && grids.Length > 0)
         {
             var workingArea = Screen.PrimaryScreen?.WorkingArea ?? new Rectangle(0, 0, 1200, 800);

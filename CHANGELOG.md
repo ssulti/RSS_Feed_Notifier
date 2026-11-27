@@ -2,6 +2,10 @@
 
 ## 2026-11-28
 
+- Reduced the Add and Edit feed windows by 60 px to a 270 px minimum; retained only a 50 px reduction when needed to keep the Save/Add and Cancel buttons visible, and added height-resize test coverage.
+
+## 2026-11-28
+
 - Enabled double-click editing for feed rows and increased the feed editor's minimum height so its action buttons remain fully visible with restored layouts.
 
 ## 2026-11-28
