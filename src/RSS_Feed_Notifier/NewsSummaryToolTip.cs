@@ -6,7 +6,7 @@ namespace RSSFeedNotifier;
 
 internal sealed class NewsSummaryToolTip : IDisposable
 {
-    private const int TextWidth = 200;
+    private const int TextWidth = NewsForm.TooltipTextWidth;
     private const int ImageSize = 100;
     private const int FooterSpacing = 15;
     private const int TooltipWidth = TextWidth + ImageSize + 28;

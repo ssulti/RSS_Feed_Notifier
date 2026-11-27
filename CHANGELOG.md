@@ -2,6 +2,10 @@
 
 ## 2026-11-28
 
+- Set the News tooltip summary text field to 300 px and derive the tooltip width from the text and image areas, with width test coverage.
+
+## 2026-11-28
+
 - Added slightly contrasting even/odd row colors to the News grid for easier reading across all themes, with stripe-style test coverage.
 
 ## 2026-11-28
