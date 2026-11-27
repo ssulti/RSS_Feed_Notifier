@@ -46,10 +46,11 @@
 - **Feeds** provides Add, Edit, Remove, and Save actions.
 - Feed records contain name, URL, enabled state, last-seen item ID, and the UTC time of the latest successful feed update that returned new items.
 - Feeds grid shows the latest new-items update time as its final column; feeds with no such update show Never.
-- Add/Edit uses a dedicated feed editor with name, URL, and enabled controls.
+- Add/Edit uses a dedicated feed editor with name, URL, and enabled controls; the Add editor opens with the URL field focused.
 - Pressing Enter or adding a feed with an empty name attempts to fetch the feed title; one Add press completes the operation after the lookup.
 - A missing feed name falls back to the URL host.
 - Added and edited URLs are trimmed and validated as HTTP or HTTPS.
+- Removing a selected feed requires a confirmation prompt with No as the safe default.
 - Saving feed changes replaces the configured feed list and triggers a feed refresh.
 - Settings must fit all controls; place Import/Export feeds above Theme, with vertically stacked OK then Cancel buttons in the top-right.
 
@@ -109,7 +110,7 @@
 - Auto-hide news delay is configured in days (0 to 365); `0` disables auto-hiding. Items with a publication date older than the cutoff are marked read and hidden.
 - Permanently hide/ignore age is configurable from 1 to 3650 days and defaults to 30. Items older than this publication-date cutoff are marked read, their URLs are saved hidden, and the items are removed from the News list even when hidden items are shown.
 - The **Start with Windows** checkbox is the first option in Settings.
-- Settings imports and exports feed name, URL, and enabled state as indented JSON; imports accept arrays of URL strings or feed objects and merge new URLs without duplicating configured feeds.
+- Settings imports and exports feed name, URL, and enabled state as indented JSON; imports accept arrays of URL strings or feed objects and merge new URLs without duplicating configured feeds. Imported changes are applied when Settings is confirmed with OK.
 - Appearance modes are **Custom**, **Light**, **Dark**, and **System**.
 - Custom mode provides window, grid, and text color selectors.
 - Theme selection is applied to application windows and grid/control areas and persisted in configuration.
@@ -136,7 +137,9 @@
 ## Testing requirements
 
 - Use xUnit and xUnit runner packages for automated tests.
-- Test configuration round trips and default values.
+- Test configuration round trips and default values, including favorite URLs and permanent-hide age.
+- Test feed JSON import/export round trips and URL-array imports.
+- Test favorite status markers and persistence.
 - Test RSS 2.0 and Atom parsing, feed-name lookup, invalid URLs, image URL extraction, and article URL validation.
 - Test read/hidden URL matching across duplicate article URLs and case-insensitive URL identity.
 - Test theme mode support and custom colors.

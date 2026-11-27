@@ -2,6 +2,10 @@
 
 ## 2026-11-28
 
+- Consolidated the implemented feed editing, confirmation, JSON import/export, favorite, tooltip, notification, icon, settings, and test requirements in AGENTS.md.
+
+## 2026-11-28
+
 - Refreshed the open News grid immediately after a single-item notification marks its article read and hidden.
 
 ## 2026-11-28
