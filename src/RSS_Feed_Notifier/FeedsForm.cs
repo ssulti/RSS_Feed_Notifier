@@ -26,7 +26,8 @@ public sealed class FeedsForm : Form
         _grid.DataSource = _source;
         _grid.Dock = DockStyle.Fill;
         _grid.AllowUserToAddRows = false;
-        _grid.ReadOnly = true;
+        _grid.ReadOnly = false;
+        _grid.EditMode = DataGridViewEditMode.EditOnEnter;
         _grid.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
         _grid.MultiSelect = false;
         _grid.AutoGenerateColumns = true;
@@ -106,6 +107,39 @@ public sealed class FeedsForm : Form
             _grid.Columns[nameof(FeedConfiguration.Name)].FillWeight = 25;
         if (_grid.Columns.Contains(nameof(FeedConfiguration.Url)))
             _grid.Columns[nameof(FeedConfiguration.Url)].FillWeight = 50;
+
+        ConfigureFeedGridEditing(_grid);
+    }
+
+    public static void ConfigureFeedGridEditing(DataGridView grid)
+    {
+        grid.ReadOnly = false;
+        grid.EditMode = DataGridViewEditMode.EditOnEnter;
+        foreach (var column in grid.Columns.Cast<DataGridViewColumn>().ToList())
+        {
+            var editable = column.DataPropertyName == nameof(FeedConfiguration.Enabled)
+                || column.DataPropertyName == nameof(FeedConfiguration.ShowInNotifications);
+            column.ReadOnly = !editable;
+            if (editable && column is not DataGridViewCheckBoxColumn)
+            {
+                var index = column.Index;
+                grid.Columns.Remove(column);
+                var checkColumn = new DataGridViewCheckBoxColumn
+                {
+                    Name = column.Name,
+                    HeaderText = column.HeaderText,
+                    DataPropertyName = column.DataPropertyName,
+                    FillWeight = column.FillWeight,
+                    DisplayIndex = column.DisplayIndex,
+                    ReadOnly = false
+                };
+                grid.Columns.Insert(index, checkColumn);
+            }
+            else if (editable)
+            {
+                column.ReadOnly = false;
+            }
+        }
     }
 
     private void EditFeed(FeedConfiguration current)

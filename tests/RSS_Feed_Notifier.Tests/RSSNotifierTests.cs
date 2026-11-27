@@ -71,6 +71,10 @@ public sealed class RSSNotifierTests
             };
             FeedImportExport.Export(path, feeds);
 
+            var exportedJson = File.ReadAllText(path);
+            Assert.Contains("\"Enabled\": false", exportedJson);
+            Assert.Contains("\"ShowInNotifications\": false", exportedJson);
+
             var imported = FeedImportExport.Import(path);
 
             var feed = Assert.Single(imported);
@@ -84,6 +88,35 @@ public sealed class RSSNotifierTests
     }
 
     [Fact]
+    public void FeedGridCheckboxColumnsAreEditable()
+    {
+        using var grid = new DataGridView();
+        grid.Columns.Add(new DataGridViewTextBoxColumn
+        {
+            Name = nameof(FeedConfiguration.Enabled),
+            DataPropertyName = nameof(FeedConfiguration.Enabled)
+        });
+        grid.Columns.Add(new DataGridViewTextBoxColumn
+        {
+            Name = nameof(FeedConfiguration.ShowInNotifications),
+            DataPropertyName = nameof(FeedConfiguration.ShowInNotifications)
+        });
+        grid.Columns.Add(new DataGridViewTextBoxColumn
+        {
+            Name = nameof(FeedConfiguration.Name),
+            DataPropertyName = nameof(FeedConfiguration.Name)
+        });
+
+        FeedsForm.ConfigureFeedGridEditing(grid);
+
+        Assert.False(grid.Columns[nameof(FeedConfiguration.Enabled)].ReadOnly);
+        Assert.IsType<DataGridViewCheckBoxColumn>(grid.Columns[nameof(FeedConfiguration.Enabled)]);
+        Assert.False(grid.Columns[nameof(FeedConfiguration.ShowInNotifications)].ReadOnly);
+        Assert.IsType<DataGridViewCheckBoxColumn>(grid.Columns[nameof(FeedConfiguration.ShowInNotifications)]);
+        Assert.True(grid.Columns[nameof(FeedConfiguration.Name)].ReadOnly);
+    }
+
+    [Fact]
     public void FeedImportExport_ImportsArrayOfUrlStrings()
     {
         var path = Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".json");
@@ -93,6 +126,7 @@ public sealed class RSSNotifierTests
             var feed = Assert.Single(FeedImportExport.Import(path));
             Assert.Equal("example.com", feed.Name);
             Assert.Equal("https://example.com/feed", feed.Url);
+            Assert.True(feed.Enabled);
             Assert.True(feed.ShowInNotifications);
         }
         finally { if (File.Exists(path)) File.Delete(path); }
