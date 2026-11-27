@@ -6,8 +6,6 @@ public sealed class FeedConfiguration
     public string Url { get; set; } = string.Empty;
     public bool Enabled { get; set; } = true;
     public bool ShowInNotifications { get; set; } = true;
-    [System.Text.Json.Serialization.JsonIgnore]
-    public string NotificationIndicator => ShowInNotifications ? "✓" : string.Empty;
     public string? LastSeenId { get; set; }
     public DateTimeOffset? LastNewItemsUpdateUtc { get; set; }
 }

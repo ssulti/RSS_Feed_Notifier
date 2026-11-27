@@ -33,17 +33,7 @@ public sealed class FeedsForm : Form
         _grid.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
         _grid.CellFormatting += (_, e) =>
         {
-            if (_grid.Columns[e.ColumnIndex].DataPropertyName == nameof(FeedConfiguration.NotificationIndicator))
-            {
-                e.Value = e.Value?.ToString();
-                if (e.CellStyle is not null)
-                {
-                    e.CellStyle.ForeColor = Color.ForestGreen;
-                    e.CellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
-                }
-                e.FormattingApplied = true;
-            }
-            else if (_grid.Columns[e.ColumnIndex].DataPropertyName == nameof(FeedConfiguration.LastNewItemsUpdateUtc))
+            if (_grid.Columns[e.ColumnIndex].DataPropertyName == nameof(FeedConfiguration.LastNewItemsUpdateUtc))
             {
                 e.Value = e.Value is DateTimeOffset timestamp ? timestamp.ToLocalTime().ToString("g") : "Never";
                 e.FormattingApplied = true;
@@ -102,16 +92,10 @@ public sealed class FeedsForm : Form
         if (_grid.Columns.Contains(nameof(FeedConfiguration.LastSeenId)))
             _grid.Columns[nameof(FeedConfiguration.LastSeenId)].Visible = false;
         if (_grid.Columns.Contains(nameof(FeedConfiguration.ShowInNotifications)))
-            _grid.Columns[nameof(FeedConfiguration.ShowInNotifications)].Visible = false;
-        if (_grid.Columns.Contains(nameof(FeedConfiguration.NotificationIndicator)))
         {
-            var notifyColumn = _grid.Columns[nameof(FeedConfiguration.NotificationIndicator)];
-            notifyColumn.HeaderText = "Notify";
-            notifyColumn.Width = 40;
-            notifyColumn.MinimumWidth = 40;
-            notifyColumn.AutoSizeMode = DataGridViewAutoSizeColumnMode.None;
-            notifyColumn.Resizable = DataGridViewTriState.False;
-            notifyColumn.SortMode = DataGridViewColumnSortMode.NotSortable;
+            var notifyColumn = _grid.Columns[nameof(FeedConfiguration.ShowInNotifications)];
+            notifyColumn.HeaderText = "Show In Notifications";
+            notifyColumn.FillWeight = 18;
             notifyColumn.DisplayIndex = 0;
         }
         if (_grid.Columns.Contains(nameof(FeedConfiguration.LastNewItemsUpdateUtc)))

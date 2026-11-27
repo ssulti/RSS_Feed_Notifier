@@ -2,6 +2,10 @@
 
 ## 2026-11-28
 
+- Increased the feed editor height by 40 px and removed the duplicate notification indicator column, keeping the native notification checkbox column.
+
+## 2026-11-28
+
 - Added a default-enabled per-feed notification preference to Add/Edit, suppressed new-item notifications from opted-out feeds, and displayed notification eligibility with a green tick in the Feeds grid.
 - Included the notification preference in feed JSON import/export and added persistence/default tests.
 
