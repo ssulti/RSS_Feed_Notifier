@@ -2,6 +2,10 @@
 
 ## 2026-11-28
 
+- Moved the solution, application, tests, and supporting files from RSS_Feed_Notifier/ to the repository root beside AGENTS.md.
+
+## 2026-11-28
+
 - Consolidated the implemented feed editing, confirmation, JSON import/export, favorite, tooltip, notification, icon, settings, and test requirements in AGENTS.md.
 
 ## 2026-11-28
