@@ -1,0 +1,103 @@
+# Changelog
+
+## 2026-11-28
+
+- Added a permanent-hide age setting (default 30 days) that removes older published items from News and persists their article URLs as hidden.
+- Moved **Start with Windows** to the first option in Settings.
+- Added configuration round-trip and default coverage for permanent-hide age.
+
+## 2026-11-28
+
+- Changed Settings auto-hide duration to days and notification timeout to seconds while retaining minute/millisecond configuration storage.
+- News older than the configured publication-age cutoff is marked read and hidden.
+
+## 2026-11-28
+
+- Moved the Theme and Custom colors sections lower in Settings to separate them from the auto-hide controls above.
+
+## 2026-11-28
+
+- Added a persisted latest-new-items update timestamp as the final column in the Feeds table.
+- Reworked Settings actions into a visible bottom panel and increased the client area so all controls and OK/Cancel buttons fit.
+- Made the feed editor fetch a missing feed name and complete Add with one click rather than losing the click during URL focus changes.
+- Added configuration round-trip coverage for the feed update timestamp.
+
+## 2026-11-28
+
+- Suppressed notifications while startup and first-time feed fetches establish a baseline.
+- Aggregated each fetch's new items into one notification; multi-item notifications show the count and open the News screen when selected.
+- Replaced transient balloon notifications with Windows toast notifications that remain in Notification Center after the banner disappears.
+
+## 2026-11-27
+
+- Increased the Settings window size and minimum size so all settings and custom color controls are visible.
+
+## 2026-11-27
+
+- Added Custom, Light, Dark, and System theme settings.
+- Added custom window, grid, and text color selectors.
+- Applied the selected theme to application windows, controls, and grid views.
+
+## 2026-11-27
+
+- Vertically middle-aligned the News toolbar label, feed dropdown, checkbox, and buttons.
+
+## 2026-11-27
+
+- Hid the News table Link column.
+- Added RSS image extraction and 80-pixel notification image scaling.
+
+## 2026-11-27
+
+- Updated News window layout persistence to save resized window dimensions and column widths after a short debounce.
+- Added balloon-notification click handling to open the article and permanently mark it read.
+
+## 2026-11-27
+
+- Opening the News window now refreshes enabled feeds before displaying the grid.
+
+## 2026-11-27
+
+- Added permanent local storage for read news URLs.
+- News items are identified by article URL across all RSS feeds, so duplicate URLs retain read status.
+- Restored read and hidden status for fetched news after application restart.
+
+## 2026-11-27
+
+- Changed startup behavior to fetch enabled RSS feeds immediately when the application starts.
+
+## 2026-11-27
+
+- Added an RSS feed dropdown to the News window.
+- Changed the news action button to **Mark read**.
+- Added persisted window position, size, maximized state, and grid column widths.
+- Added Add/Edit feed editor and automatic feed-name lookup from the entered URL.
+- Added persistent hidden-news URL tracking so marked-read or auto-hidden articles are not shown again.
+- Added **Show hidden news** checkbox to the News window.
+- Added Settings option to automatically hide news after a chosen number of minutes since publication.
+- News items now track feed key and read state.
+- Added **Refresh** to the News window to fetch and reload news.
+- Removed summaries from the news grid and display them as row tooltips.
+- Set the News Link column to a fixed 50-pixel non-resizable width.
+- Opening or double-clicking a news row now marks it read and hides it.
+- News row summaries are displayed through row tooltip text.
+- Added bold unread-row formatting and a fixed status column with a red dot for unread items.
+- Added full working-screen-width defaults for grid windows.
+
+## 2026-11-27
+
+- Changed tray icon double-click to open the fetched RSS news list.
+- Added a News window containing feed name, title, publication date, summary, and article links.
+- Added article links that open in the default web browser.
+- Limited the in-memory news history to the latest 500 items.
+- Added tests for valid and invalid web article links.
+
+## 2026-11-27
+
+- Added initial Windows system-tray RSS Feed Notifier implementation.
+- Added RSS 2.0 and Atom XML feed parsing.
+- Added JSON configuration persistence in LocalApplicationData.
+- Added editable feed and settings windows.
+- Added configurable polling and Windows startup support.
+- Added tray notifications and a manual “Check now” action.
+- Added automated tests for configuration persistence, RSS parsing, Atom parsing, URL validation, and default configuration.

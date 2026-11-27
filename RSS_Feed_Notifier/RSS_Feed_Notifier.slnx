@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/RSS_Feed_Notifier/RSS_Feed_Notifier.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/RSS_Feed_Notifier.Tests/RSS_Feed_Notifier.Tests.csproj" />
+  </Folder>
+</Solution>

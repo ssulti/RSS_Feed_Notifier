@@ -1,0 +1,161 @@
+# RSS Feed Notifier
+
+## Project overview
+
+- RSS Feed Notifier is a Windows desktop application built with C# and .NET 8.
+- The rebuilt UI uses WPF on .NET 8 for reliable Windows desktop startup and tray-icon integration.
+- The project is Visual Studio and `dotnet` solution compatible.
+- Startup is notification-area/tray based: the main window remains hidden until a tray menu action or tray double-click opens a section.
+- The application fetches RSS 2.0 and Atom feeds, stores configuration locally, maintains a news history, and creates Windows notifications.
+
+## Application lifecycle
+
+- Every application start immediately fetches every enabled RSS feed, followed by periodic polling at the configured interval.
+- Manual refresh and **Check now** perform the same fetch operation.
+- Opening **News** refreshes feeds before the News section is displayed.
+- The tray icon is created in a dedicated STA native message loop.
+- Tray menu actions are: **News**, **Feeds**, **Settings**, **Check now**, and **Exit**.
+- Double-clicking the tray icon opens the News section.
+- Tray callbacks must dispatch WinUI UI changes and exit operations through the main `DispatcherQueue`; native callbacks must not directly access WinUI controls.
+- Closing the main window hides it instead of terminating the application.
+- **Exit** disposes the tray icon and closes the application.
+
+## Native tray implementation
+
+- Use the Win32 `NOTIFYICONDATA`, tray callback window, popup menu, and message-loop APIs.
+- Retain the native window procedure delegate so it is not garbage-collected.
+- Use normal popup-menu command tracking and handle `WM_COMMAND` menu IDs.
+- Remove the tray icon in `Dispose` or when the application exits.
+- Keep startup code robust and construct application controls in code when WPF startup is unnecessary or difficult.
+- Add startup logging for launch diagnostics and handle XAML/runtime failures safely.
+
+## RSS feed parsing
+
+- Parse RSS 2.0 and Atom feeds from valid HTTP or HTTPS URLs.
+- Extract item ID, title, summary, article URL, and publication date.
+- Extract image URLs from RSS media thumbnails, Atom content/enclosure elements, and HTML `<img>` content.
+- Clean HTML tags and decode HTML entities in titles and summaries.
+- Fetch and validate a feed title separately from an entered feed URL.
+- Reject invalid, missing, FTP, and non-absolute feed URLs.
+- Use a bounded HTTP timeout and a RSS Feed Notifier user agent.
+
+## Feed management
+
+- **Feeds** provides Add, Edit, Remove, and Save actions.
+- Feed records contain name, URL, enabled state, last-seen item ID, and the UTC time of the latest successful feed update that returned new items.
+- Feeds grid shows the latest new-items update time as its final column; feeds with no such update show Never.
+- Add/Edit uses a dedicated feed editor with name, URL, and enabled controls.
+- Pressing Enter or adding a feed with an empty name attempts to fetch the feed title; one Add press completes the operation after the lookup.
+- A missing feed name falls back to the URL host.
+- Added and edited URLs are trimmed and validated as HTTP or HTTPS.
+- Saving feed changes replaces the configured feed list and triggers a feed refresh.
+- Settings must fit all controls and the OK/Cancel actions in the visible window.
+
+## News management
+
+- The News section filters unread and hidden items by All feeds or one selected feed.
+- News history is kept to at most 500 items in memory.
+- News rows show a status dot, feed name, title, and publication date.
+- The Link column is hidden and unnecessary in the News view.
+- A news item can be opened by clicking/double-clicking its row.
+- Opening or double-clicking a row launches the article URL in the default browser and marks it read and hidden.
+- Windows toast notifications remain in Notification Center after their on-screen banner disappears.
+- The first fetch after application startup is entirely silent while refreshing every enabled feed, updating LastSeen without issuing new-item or fetch-error notifications; the first fetch after adding a feed silently establishes its LastSeen baseline.
+- Newly detected items from a fetch are summarized into one notification; for multiple items, the notification states the number of new news items and clicking it opens the News screen.
+- Clicking a single-item new-item notification opens the article and marks the URL read and hidden in local storage.
+- Unread titles use bold font; read titles use regular font.
+- Unread rows display a red dot in a fixed status column.
+- Summaries are not grid columns; summaries appear as row tooltip text.
+- **Mark read** hides the currently shown unread items for All feeds or the selected feed.
+- **Show hidden news** includes read and hidden items in the grid.
+- Auto-hidden items follow the configured publication-age threshold.
+- Hidden and read article URLs are stored permanently in `%LOCALAPPDATA%\RSSFeedNotifier\config.json`.
+- News URLs, not feed IDs or titles, identify the same article across multiple RSS feeds.
+- URL matching is case-insensitive and uses the normalized article URL.
+- Read and hidden status are restored after application restart.
+- Opening a News item prevents it from appearing as unread again.
+
+## Feed dropdown and grid rendering
+
+- Feed dropdown items are rebuilt safely after fetch, mark-read, refresh, and show-hidden changes.
+- Dropdown rebuilding is protected by a reentrancy guard and selection handlers are detached while rebuilding.
+- The selected feed key is retained when it still exists; removed feeds fall back to All feeds.
+- Selection changes never rebuild controls recursively or assume controls/configuration collections are initialized.
+- Filtered data is converted into actual News row controls displaying status, feed, title, and published date; the grid must not bind raw model objects without a renderer.
+- Row creation is exception-safe and summary tooltip text is included where available.
+- If rendering fails, show an empty safe row collection and log the error.
+
+## Notifications
+
+- Persistent Windows toast notifications show the feed name/title for one new item or the number of new items when multiple arrive together; banner disappearance must not remove them from Notification Center.
+- Clicking a single-item notification opens the article URL and marks it read and hidden; clicking a multiple-item summary opens the News screen.
+- The entire initial startup fetch is silent (including feed errors), and first-time feed fetches establish baselines silently.
+- If an item has an image URL, download and scale it to at most 80 pixels on its longest side before using it with the notification.
+- Notification image and network failures must not prevent the text notification from being shown.
+
+## Settings
+
+- Poll interval is configurable from 1 to 1440 minutes.
+- Notification timeout is configured in Settings in seconds (1 to 30) and persisted/applied as milliseconds.
+- Windows startup enable/disable is configurable.
+- First-time and startup feed fetches are silent; notifications are only for new items found after the feed's LastSeen baseline is established.
+- Auto-hide news delay is configured in days (0 to 365); `0` disables auto-hiding. Items with a publication date older than the cutoff are marked read and hidden.
+- Permanently hide/ignore age is configurable from 1 to 3650 days and defaults to 30. Items older than this publication-date cutoff are marked read, their URLs are saved hidden, and the items are removed from the News list even when hidden items are shown.
+- The **Start with Windows** checkbox is the first option in Settings.
+- Appearance modes are **Custom**, **Light**, **Dark**, and **System**.
+- Custom mode provides window, grid, and text color selectors.
+- Theme selection is applied to application windows and grid/control areas and persisted in configuration.
+- System mode follows the Windows application light/dark setting.
+
+## Window, layout, and screen behavior
+
+- Persist window position, size, maximized state, and grid column widths.
+- Restore layouts for News, Feeds, Settings, and feed editors.
+- The main window opens to the primary working area and is hidden on tray startup.
+- If no saved layout exists, grid windows use the full working-screen width and a proportion of the working height.
+- Store grid width by grid name and column index.
+- Debounce resize and move persistence and save once on close.
+- Fixed columns such as status and link values must not be resize-dependent; the previous Link column is no longer shown.
+
+## Configuration storage
+
+- Store JSON configuration at `%LOCALAPPDATA%\RSSFeedNotifier\config.json`.
+- Persist feeds, polling settings, notification settings, startup behavior, auto-hide settings, theme settings, read URLs, hidden URLs, window layouts, and grid widths.
+- Missing or invalid configuration collections are initialized defensively.
+- JSON save operations should use atomic temporary-file replacement where practical.
+- Configuration load failures fall back to safe defaults.
+
+## Testing requirements
+
+- Use xUnit and xUnit runner packages for automated tests.
+- Test configuration round trips and default values.
+- Test RSS 2.0 and Atom parsing, feed-name lookup, invalid URLs, image URL extraction, and article URL validation.
+- Test read/hidden URL matching across duplicate article URLs and case-insensitive URL identity.
+- Test theme mode support and custom colors.
+- Test window layout, saved size, and grid column layout persistence helpers where possible.
+- Test feed dropdown and News row behavior as testable helpers when UI automation is not available.
+- Build and test after every implementation change.
+
+## Build, launch, and validation workflow
+
+- After every code or configuration change:
+  1. Compile the solution in Release mode.
+  2. Run the complete test suite.
+  3. Launch the application unless the user explicitly instructs otherwise.
+- Default commands:
+  - `dotnet build RSS_Feed_Notifier.slnx -c Release`
+  - `dotnet test RSS_Feed_Notifier.slnx -c Release --no-build`
+  - `dotnet run --project src/RSS_Feed_Notifier/RSS_Feed_Notifier.csproj -c Release`
+- Verify after launch that the main window remains hidden and the tray icon/menu is available.
+- Verify double-click and right-click tray behavior.
+- Verify News, Feeds, Settings, refresh, and Exit menu actions.
+- Verify the News dropdown and grid after actual fetches and filter changes.
+- If launch is blocked by the environment, report the platform or runtime limitation instead of assuming success.
+
+## Maintenance and changelog
+
+- Update `CHANGELOG.md` for every change.
+- Refer to affected tests and fixes in changelog entries.
+- Keep README and `AGENTS.md` synchronized with implemented behavior.
+- Do not leave previously removed Windows Forms UI types or obsolete duplicate implementations as active startup code.
+

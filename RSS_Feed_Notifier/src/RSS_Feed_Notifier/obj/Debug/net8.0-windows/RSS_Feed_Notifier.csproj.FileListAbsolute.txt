@@ -1,0 +1,14 @@
+D:\Works\Develop\OpenCode\RSS_Feed_Notifier\RSS_Feed_Notifier\src\RSS_Feed_Notifier\obj\Debug\net8.0-windows\RSS_Feed_Notifier.GeneratedMSBuildEditorConfig.editorconfig
+D:\Works\Develop\OpenCode\RSS_Feed_Notifier\RSS_Feed_Notifier\src\RSS_Feed_Notifier\obj\Debug\net8.0-windows\RSS_Feed_Notifier.AssemblyInfoInputs.cache
+D:\Works\Develop\OpenCode\RSS_Feed_Notifier\RSS_Feed_Notifier\src\RSS_Feed_Notifier\obj\Debug\net8.0-windows\RSS_Feed_Notifier.AssemblyInfo.cs
+D:\Works\Develop\OpenCode\RSS_Feed_Notifier\RSS_Feed_Notifier\src\RSS_Feed_Notifier\obj\Debug\net8.0-windows\RSS_Feed_Notifier.csproj.CoreCompileInputs.cache
+D:\Works\Develop\OpenCode\RSS_Feed_Notifier\RSS_Feed_Notifier\src\RSS_Feed_Notifier\bin\Debug\net8.0-windows\RSSFeedNotifier.exe
+D:\Works\Develop\OpenCode\RSS_Feed_Notifier\RSS_Feed_Notifier\src\RSS_Feed_Notifier\bin\Debug\net8.0-windows\RSSFeedNotifier.deps.json
+D:\Works\Develop\OpenCode\RSS_Feed_Notifier\RSS_Feed_Notifier\src\RSS_Feed_Notifier\bin\Debug\net8.0-windows\RSSFeedNotifier.runtimeconfig.json
+D:\Works\Develop\OpenCode\RSS_Feed_Notifier\RSS_Feed_Notifier\src\RSS_Feed_Notifier\bin\Debug\net8.0-windows\RSSFeedNotifier.dll
+D:\Works\Develop\OpenCode\RSS_Feed_Notifier\RSS_Feed_Notifier\src\RSS_Feed_Notifier\bin\Debug\net8.0-windows\RSSFeedNotifier.pdb
+D:\Works\Develop\OpenCode\RSS_Feed_Notifier\RSS_Feed_Notifier\src\RSS_Feed_Notifier\obj\Debug\net8.0-windows\RSSFeedNotifier.dll
+D:\Works\Develop\OpenCode\RSS_Feed_Notifier\RSS_Feed_Notifier\src\RSS_Feed_Notifier\obj\Debug\net8.0-windows\refint\RSSFeedNotifier.dll
+D:\Works\Develop\OpenCode\RSS_Feed_Notifier\RSS_Feed_Notifier\src\RSS_Feed_Notifier\obj\Debug\net8.0-windows\RSSFeedNotifier.pdb
+D:\Works\Develop\OpenCode\RSS_Feed_Notifier\RSS_Feed_Notifier\src\RSS_Feed_Notifier\obj\Debug\net8.0-windows\RSS_Feed_Notifier.genruntimeconfig.cache
+D:\Works\Develop\OpenCode\RSS_Feed_Notifier\RSS_Feed_Notifier\src\RSS_Feed_Notifier\obj\Debug\net8.0-windows\ref\RSSFeedNotifier.dll

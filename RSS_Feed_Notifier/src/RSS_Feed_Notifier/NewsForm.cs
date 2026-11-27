@@ -1,0 +1,299 @@
+using System.Diagnostics;
+
+namespace RSSFeedNotifier;
+
+public sealed class NewsForm : Form
+{
+    private readonly IList<FetchedNewsItem> _news;
+    private readonly int _autoHideMinutes;
+    private readonly Action<string?> _hideNewsUrl;
+    private readonly Func<Task>? _refreshNews;
+    private readonly ToolTip _summaryToolTip = new() { AutomaticDelay = 300, InitialDelay = 300, ReshowDelay = 100 };
+    private readonly ComboBox _feedFilter = new()
+    {
+        Dock = DockStyle.None,
+        Anchor = AnchorStyles.Left | AnchorStyles.Right,
+        DropDownStyle = ComboBoxStyle.DropDownList,
+        Height = 23,
+        Margin = new Padding(4, 0, 4, 0)
+    };
+    private readonly CheckBox _showHidden = new()
+    {
+        Text = "Show hidden news",
+        AutoSize = true,
+        Anchor = AnchorStyles.None,
+        Margin = new Padding(8, 0, 8, 0),
+        TextAlign = ContentAlignment.MiddleLeft
+    };
+    private readonly DataGridView _grid = new();
+    private readonly Label _emptyLabel = new()
+    {
+        Text = "No RSS news is available.", Dock = DockStyle.Fill,
+        TextAlign = ContentAlignment.MiddleCenter, Visible = false
+    };
+    private readonly System.Windows.Forms.Timer _autoHideTimer = new() { Interval = 60_000 };
+
+    public NewsForm(IList<FetchedNewsItem> news, int autoHideMinutes = 0, Action<string?>? hideNewsUrl = null,
+        ConfigurationManager? configurationManager = null, AppConfiguration? configuration = null,
+        Func<Task>? refreshNews = null)
+    {
+        _news = news;
+        _autoHideMinutes = Math.Max(0, autoHideMinutes);
+        _hideNewsUrl = hideNewsUrl ?? (_ => { });
+        _refreshNews = refreshNews;
+        Text = "Fetched RSS News";
+        Size = new Size(900, 520);
+        MinimumSize = new Size(700, 400);
+        StartPosition = FormStartPosition.CenterScreen;
+
+        var toolbar = new TableLayoutPanel
+        {
+            Dock = DockStyle.Top,
+            Height = 40,
+            ColumnCount = 5,
+            Margin = Padding.Empty,
+            Padding = new Padding(4, 0, 4, 0)
+        };
+        toolbar.RowCount = 1;
+        toolbar.RowStyles.Add(new RowStyle(SizeType.Absolute, 40));
+        toolbar.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+        toolbar.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        toolbar.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+        toolbar.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+        toolbar.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+        toolbar.Controls.Add(new Label
+        {
+            Text = "Feed:",
+            Anchor = AnchorStyles.None,
+            AutoSize = true,
+            TextAlign = ContentAlignment.MiddleLeft,
+            Margin = new Padding(4, 0, 4, 0)
+        }, 0, 0);
+        toolbar.Controls.Add(_feedFilter, 1, 0);
+        toolbar.Controls.Add(_showHidden, 2, 0);
+        var markRead = new Button { Text = "Mark read", AutoSize = true, Anchor = AnchorStyles.None, Margin = new Padding(4, 0, 4, 0) };
+        markRead.Click += (_, _) => MarkRead();
+        toolbar.Controls.Add(markRead, 3, 0);
+        var refresh = new Button { Text = "Refresh", AutoSize = true, Anchor = AnchorStyles.None, Margin = new Padding(4, 0, 4, 0) };
+        refresh.Click += async (_, _) =>
+        {
+            refresh.Enabled = false;
+            try
+            {
+                if (_refreshNews is not null)
+                    await _refreshNews();
+                PopulateFeedFilter();
+                RefreshGrid();
+            }
+            finally { refresh.Enabled = true; }
+        };
+        toolbar.Controls.Add(refresh, 4, 0);
+
+        _grid.Dock = DockStyle.Fill;
+        _grid.ReadOnly = true;
+        _grid.AllowUserToAddRows = false;
+        _grid.AllowUserToDeleteRows = false;
+        _grid.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+        _grid.MultiSelect = false;
+        _grid.AutoGenerateColumns = false;
+        _grid.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+        var statusColumn = new DataGridViewTextBoxColumn
+        {
+            HeaderText = "",
+            DataPropertyName = nameof(FetchedNewsItem.Status),
+            Width = 24,
+            MinimumWidth = 24,
+            Resizable = DataGridViewTriState.False,
+            AutoSizeMode = DataGridViewAutoSizeColumnMode.None
+        };
+        _grid.Columns.Add(statusColumn);
+        _grid.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Feed", DataPropertyName = nameof(FetchedNewsItem.FeedName), FillWeight = 18 });
+        _grid.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Title", DataPropertyName = nameof(FetchedNewsItem.Title), FillWeight = 32 });
+        _grid.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Published", DataPropertyName = nameof(FetchedNewsItem.Published), FillWeight = 16 });
+        _grid.ShowCellToolTips = true;
+        _grid.CellFormatting += (_, e) =>
+        {
+            if (e.RowIndex < 0 || e.RowIndex >= _grid.Rows.Count)
+                return;
+            if (_grid.Rows[e.RowIndex].DataBoundItem is not FetchedNewsItem item)
+                return;
+
+            var regularFont = _grid.DefaultCellStyle.Font ?? _grid.Font;
+            var rowFont = item.IsRead
+                ? new Font(regularFont, FontStyle.Regular)
+                : new Font(regularFont, FontStyle.Bold);
+            _grid.Rows[e.RowIndex].DefaultCellStyle.Font = rowFont;
+
+            if (e.ColumnIndex == statusColumn.Index)
+            {
+                e.Value = item.IsRead ? string.Empty : "●";
+                if (e.CellStyle is not null)
+                {
+                    e.CellStyle.ForeColor = Color.Red;
+                    e.CellStyle.Font = new Font(regularFont, FontStyle.Bold);
+                    e.CellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
+                }
+            }
+        };
+        _grid.CellToolTipTextNeeded += (_, e) =>
+        {
+            if (e.RowIndex >= 0 && e.RowIndex < _grid.Rows.Count
+                && _grid.Rows[e.RowIndex].DataBoundItem is FetchedNewsItem item)
+                e.ToolTipText = GetSummaryTooltip(item.Summary);
+        };
+        _grid.CellDoubleClick += (_, e) => OpenSelectedRow(e.RowIndex);
+
+        _feedFilter.SelectedIndexChanged += (_, _) => RefreshGrid();
+        _showHidden.CheckedChanged += (_, _) =>
+        {
+            PopulateFeedFilter();
+            RefreshGrid();
+        };
+        Controls.Add(_grid);
+        Controls.Add(_emptyLabel);
+        Controls.Add(toolbar);
+
+        if (configurationManager is not null && configuration is not null)
+        {
+            new WindowLayoutManager(configurationManager, configuration).Attach(this, "News", ("NewsGrid", _grid));
+            new ThemeManager(configuration).Apply(this);
+        }
+
+        statusColumn.Width = 24;
+        statusColumn.MinimumWidth = 24;
+        statusColumn.Resizable = DataGridViewTriState.False;
+
+        PopulateFeedFilter();
+        RefreshGrid();
+        _autoHideTimer.Tick += (_, _) => RefreshGrid();
+        _autoHideTimer.Enabled = _autoHideMinutes > 0;
+    }
+
+    private void PopulateFeedFilter()
+    {
+        var selectedKey = (_feedFilter.SelectedItem as FeedFilter)?.Key;
+        var feeds = _news
+            .Where(n => _showHidden.Checked || !n.IsHidden)
+            .GroupBy(n => new { n.FeedKey, n.FeedName })
+            .Select(g => g.Key)
+            .OrderBy(f => f.FeedName)
+            .Select(f => new FeedFilter(f.FeedName, f.FeedKey))
+            .ToList();
+
+        _feedFilter.BeginUpdate();
+        _feedFilter.Items.Clear();
+        _feedFilter.Items.Add(new FeedFilter("All feeds", null));
+        foreach (var feed in feeds) _feedFilter.Items.Add(feed);
+
+        var selectedIndex = selectedKey == null
+            ? 0
+            : _feedFilter.Items.Cast<FeedFilter>().ToList().FindIndex(f => f.Key == selectedKey);
+        _feedFilter.SelectedIndex = selectedIndex >= 0 ? selectedIndex : 0;
+        _feedFilter.EndUpdate();
+    }
+
+    public void RefreshGrid()
+    {
+        AutoHideExpiredNews();
+        var selected = _feedFilter.SelectedItem as FeedFilter;
+        var feedKey = selected?.Key;
+        var rows = _news
+            .Where(n => _showHidden.Checked || !n.IsHidden)
+            .Where(n => feedKey == null || n.FeedKey == feedKey)
+            .OrderByDescending(n => n.Published)
+            .ThenBy(n => n.FeedName)
+            .ToList();
+
+        _grid.DataSource = rows;
+        foreach (DataGridViewRow row in _grid.Rows)
+        {
+            if (row.DataBoundItem is FetchedNewsItem item)
+            {
+                var regularFont = _grid.DefaultCellStyle.Font ?? _grid.Font;
+                row.DefaultCellStyle.Font = new Font(regularFont, item.IsRead ? FontStyle.Regular : FontStyle.Bold);
+            }
+        }
+        _grid.Visible = rows.Count > 0;
+        _emptyLabel.Visible = rows.Count == 0;
+    }
+
+    private void AutoHideExpiredNews()
+    {
+        if (_autoHideMinutes <= 0) return;
+        var cutoff = DateTimeOffset.UtcNow.AddMinutes(-_autoHideMinutes);
+        foreach (var item in _news)
+        {
+            if (!item.IsHidden && item.Published.HasValue && item.Published.Value.ToUniversalTime() <= cutoff)
+                HideItem(item);
+        }
+    }
+
+    private void MarkRead()
+    {
+        var selected = _feedFilter.SelectedItem as FeedFilter;
+        foreach (var item in _news)
+        {
+            if (!item.IsHidden && (selected?.Key == null || item.FeedKey == selected.Key))
+                HideItem(item);
+        }
+        RefreshGrid();
+    }
+
+    private void HideItem(FetchedNewsItem item)
+    {
+        item.IsRead = true;
+        item.IsHidden = true;
+        _hideNewsUrl(item.Link);
+    }
+
+    private void OpenSelectedRow(int rowIndex)
+    {
+        if (rowIndex < 0 || rowIndex >= _grid.Rows.Count) return;
+        if (_grid.Rows[rowIndex].DataBoundItem is FetchedNewsItem item)
+        {
+            if (!item.IsHidden)
+                HideItem(item);
+            RefreshGrid();
+            OpenLink(item.Link);
+        }
+    }
+
+    public static string GetSummaryTooltip(string? summary)
+    {
+        var text = string.IsNullOrWhiteSpace(summary) ? "No summary available." : summary.Trim();
+        return text.Length <= 1000 ? text : text[..1000] + "…";
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing)
+        {
+            _autoHideTimer.Dispose();
+            _summaryToolTip.Dispose();
+        }
+        base.Dispose(disposing);
+    }
+
+    public static void OpenLink(string? link)
+    {
+        if (!TryGetWebUrl(link, out var url))
+        {
+            MessageBox.Show("This news item does not provide a valid web link.", "Cannot open link", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return;
+        }
+        try { Process.Start(new ProcessStartInfo { FileName = url, UseShellExecute = true }); }
+        catch (Exception ex) { MessageBox.Show($"Could not open the link: {ex.Message}", "Cannot open link", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
+    }
+
+    public static bool TryGetWebUrl(string? link, out string url)
+    {
+        url = link?.Trim() ?? string.Empty;
+        return Uri.TryCreate(url, UriKind.Absolute, out var uri)
+            && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps);
+    }
+
+    private sealed record FeedFilter(string Name, string? Key)
+    {
+        public override string ToString() => Name;
+    }
+}
