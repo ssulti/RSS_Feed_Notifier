@@ -8,13 +8,15 @@ namespace RSSFeedNotifier;
 public sealed class NotificationService
 {
     private readonly NotifyIcon _notifyIcon;
+    private readonly Control _uiDispatcher;
     private readonly HttpClient _http = new() { Timeout = TimeSpan.FromSeconds(10) };
     private static readonly ConcurrentDictionary<string, Action> ActivationActions = new();
     private static bool _activationHandlerRegistered;
 
-    public NotificationService(NotifyIcon notifyIcon)
+    public NotificationService(NotifyIcon notifyIcon, Control uiDispatcher)
     {
         _notifyIcon = notifyIcon;
+        _uiDispatcher = uiDispatcher;
         if (!_activationHandlerRegistered)
         {
             _activationHandlerRegistered = true;
@@ -24,11 +26,15 @@ public sealed class NotificationService
                 if (parsed.TryGetValue("notificationId", out var id)
                     && ActivationActions.TryRemove(id, out var action))
                 {
-                    var owner = Application.OpenForms.Cast<Form>().FirstOrDefault();
-                    if (owner is not null && owner.InvokeRequired)
-                        owner.BeginInvoke(action);
-                    else
-                        action();
+                    if (_uiDispatcher.IsDisposed || !_uiDispatcher.IsHandleCreated) return;
+                    try
+                    {
+                        if (_uiDispatcher.InvokeRequired)
+                            _uiDispatcher.BeginInvoke(action);
+                        else
+                            action();
+                    }
+                    catch (InvalidOperationException) { }
                 }
             };
         }

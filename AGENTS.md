@@ -16,7 +16,8 @@
 - The tray icon is created in a dedicated STA native message loop.
 - Tray menu actions are: **News**, **Feeds**, **Settings**, **Check now**, and **Exit**.
 - Double-clicking the tray icon opens the News section.
-- Tray callbacks must dispatch WinUI UI changes and exit operations through the main `DispatcherQueue`; native callbacks must not directly access WinUI controls.
+- Tray/toast callbacks must dispatch UI changes through the main UI thread; native/activation callbacks must not directly access UI controls.
+- Serialize News-window activation requests so repeated or concurrent toast activations reactivate/open one window without creating or touching duplicate instances.
 - Closing the main window hides it instead of terminating the application.
 - **Exit** disposes the tray icon and closes the application.
 

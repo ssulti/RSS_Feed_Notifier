@@ -12,6 +12,7 @@ public sealed class MainTrayForm : Form
     private readonly List<FetchedNewsItem> _fetchedNews = new();
     private NewsForm? _newsForm;
     private bool _fetching;
+    private bool _showNewsInProgress;
     private bool _suppressNotificationsForInitialFetch = true;
     private Task _activeFetch = Task.CompletedTask;
 
@@ -34,7 +35,7 @@ public sealed class MainTrayForm : Form
             Visible = true,
             ContextMenuStrip = CreateContextMenu()
         };
-        _notifications = new NotificationService(_trayIcon);
+        _notifications = new NotificationService(_trayIcon, this);
         _trayIcon.DoubleClick += async (_, _) => await ShowNewsAsync();
 
         _timer.Tick += async (_, _) => await FetchFeedsAsync();
@@ -80,35 +81,52 @@ public sealed class MainTrayForm : Form
 
     private async Task ShowNewsAsync()
     {
-        await FetchFeedsAsync();
-        AutoHideExpiredNews();
-        PermanentlyHideExpiredNews();
-        if (_newsForm is not null && !_newsForm.IsDisposed)
+        if (_showNewsInProgress)
         {
-            _newsForm.RefreshGrid();
-            if (_newsForm.WindowState == FormWindowState.Minimized)
-                _newsForm.WindowState = FormWindowState.Normal;
-            _newsForm.Show();
-            _newsForm.Activate();
-            _newsForm.BringToFront();
+            ActivateNewsWindow();
             return;
         }
 
-        var form = new NewsForm(
-            _fetchedNews,
-            _configuration.AutoHideNewsAfterMinutes,
-            HideNewsUrl,
-            _configurationManager,
-            _configuration,
-            FetchFeedsAsync,
-            SetNewsFavorite);
-        _newsForm = form;
-        form.FormClosed += (_, _) =>
+        _showNewsInProgress = true;
+        try
         {
-            if (ReferenceEquals(_newsForm, form))
-                _newsForm = null;
-        };
-        form.Show(this);
+            await FetchFeedsAsync();
+            AutoHideExpiredNews();
+            PermanentlyHideExpiredNews();
+            if (_newsForm is not null && !_newsForm.IsDisposed)
+            {
+                _newsForm.RefreshGrid();
+                ActivateNewsWindow();
+                return;
+            }
+
+            var form = new NewsForm(
+                _fetchedNews,
+                _configuration.AutoHideNewsAfterMinutes,
+                HideNewsUrl,
+                _configurationManager,
+                _configuration,
+                FetchFeedsAsync,
+                SetNewsFavorite);
+            _newsForm = form;
+            form.FormClosed += (_, _) =>
+            {
+                if (ReferenceEquals(_newsForm, form))
+                    _newsForm = null;
+            };
+            form.Show(this);
+        }
+        finally { _showNewsInProgress = false; }
+    }
+
+    private void ActivateNewsWindow()
+    {
+        if (_newsForm is null || _newsForm.IsDisposed) return;
+        if (_newsForm.WindowState == FormWindowState.Minimized)
+            _newsForm.WindowState = FormWindowState.Normal;
+        _newsForm.Show();
+        _newsForm.Activate();
+        _newsForm.BringToFront();
     }
 
     private void ShowFeeds()

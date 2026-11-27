@@ -2,6 +2,10 @@
 
 ## 2026-11-28
 
+- Marshalled toast activations through the main form's UI dispatcher and serialized News-window opening to prevent cross-thread/repeated-activation errors.
+
+## 2026-11-28
+
 - Applied the custom RSS newspaper icon to every application window as well as the executable and tray icon.
 
 ## 2026-11-28
