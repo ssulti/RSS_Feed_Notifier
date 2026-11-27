@@ -51,18 +51,13 @@ public sealed class FeedsForm : Form
         var edit = new Button { Text = "Edit", Width = 100, Left = 115, Top = 10 };
         edit.Click += (_, _) =>
         {
-            if (_grid.CurrentRow?.DataBoundItem is not FeedConfiguration current) return;
-            using var editor = new FeedEditorForm(current, _configurationManager, _configuration);
-            if (editor.ShowDialog(this) == DialogResult.OK)
-            {
-                var replacement = editor.Feed;
-                current.Name = replacement.Name;
-                current.Url = replacement.Url;
-                current.Enabled = replacement.Enabled;
-                current.ShowInNotifications = replacement.ShowInNotifications;
-                current.LastNewItemsUpdateUtc = replacement.LastNewItemsUpdateUtc;
-                _grid.Refresh();
-            }
+            if (_grid.CurrentRow?.DataBoundItem is FeedConfiguration current)
+                EditFeed(current);
+        };
+        _grid.CellDoubleClick += (_, e) =>
+        {
+            if (e.RowIndex >= 0 && _grid.Rows[e.RowIndex].DataBoundItem is FeedConfiguration feed)
+                EditFeed(feed);
         };
         var remove = new Button { Text = "Remove", Width = 100, Left = 220, Top = 10 };
         remove.Click += (_, _) =>
@@ -111,6 +106,20 @@ public sealed class FeedsForm : Form
             _grid.Columns[nameof(FeedConfiguration.Name)].FillWeight = 25;
         if (_grid.Columns.Contains(nameof(FeedConfiguration.Url)))
             _grid.Columns[nameof(FeedConfiguration.Url)].FillWeight = 50;
+    }
+
+    private void EditFeed(FeedConfiguration current)
+    {
+        using var editor = new FeedEditorForm(current, _configurationManager, _configuration);
+        if (editor.ShowDialog(this) != DialogResult.OK) return;
+
+        var replacement = editor.Feed;
+        current.Name = replacement.Name;
+        current.Url = replacement.Url;
+        current.Enabled = replacement.Enabled;
+        current.ShowInNotifications = replacement.ShowInNotifications;
+        current.LastNewItemsUpdateUtc = replacement.LastNewItemsUpdateUtc;
+        _grid.Refresh();
     }
 
     private void SaveFeeds(object? sender, EventArgs e)

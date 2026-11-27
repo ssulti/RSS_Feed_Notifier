@@ -47,6 +47,8 @@
 - Feed records contain name, URL, enabled state, per-feed **Show In Notifications** preference (default true), last-seen item ID, and the UTC time of the latest successful feed update that returned new items.
 - Feeds grid shows a single native **Show In Notifications** checkbox column at the left and the latest new-items update time as its final column; feeds with no such update show Never.
 - Add/Edit uses a dedicated feed editor with name, URL, enabled, and **Show In Notifications** controls; the Add editor opens with the URL field focused.
+- Double-clicking a feed grid row opens that feed in the editor.
+- The feed editor enforces a minimum height large enough to keep Add/Save and Cancel buttons fully visible, including when restoring an older saved layout.
 - Pressing Enter or adding a feed with an empty name attempts to fetch the feed title; one Add press completes the operation after the lookup.
 - A missing feed name falls back to the URL host.
 - Added and edited URLs are trimmed and validated as HTTP or HTTPS.

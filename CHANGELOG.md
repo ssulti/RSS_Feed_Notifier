@@ -2,6 +2,10 @@
 
 ## 2026-11-28
 
+- Enabled double-click editing for feed rows and increased the feed editor's minimum height so its action buttons remain fully visible with restored layouts.
+
+## 2026-11-28
+
 - Increased the feed editor height by 40 px and removed the duplicate notification indicator column, keeping the native notification checkbox column.
 
 ## 2026-11-28

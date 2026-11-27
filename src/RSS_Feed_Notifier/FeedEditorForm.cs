@@ -13,7 +13,8 @@ public sealed class FeedEditorForm : Form
     {
         Text = feed is null ? "Add RSS Feed" : "Edit RSS Feed";
         _save.Text = feed is null ? "Add" : "Save";
-        Size = new Size(480, 290);
+        Size = new Size(480, 330);
+        MinimumSize = new Size(480, 330);
         FormBorderStyle = FormBorderStyle.FixedDialog;
         MaximizeBox = false;
         MinimizeBox = false;
