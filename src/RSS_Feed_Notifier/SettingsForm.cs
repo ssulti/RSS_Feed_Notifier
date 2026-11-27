@@ -2,6 +2,8 @@ namespace RSSFeedNotifier;
 
 public sealed class SettingsForm : Form
 {
+    public const int ActionButtonLeft = 500;
+
     private readonly ConfigurationManager _configurationManager;
     private readonly AppConfiguration _configuration;
     private readonly List<FeedConfiguration> _workingFeeds;
@@ -67,9 +69,9 @@ public sealed class SettingsForm : Form
         };
         UpdateCustomColorVisibility();
 
-        var save = new Button { Text = "OK", Width = 110, Left = 520, Top = 20 };
+        var save = new Button { Text = "OK", Width = 110, Left = ActionButtonLeft, Top = 20 };
         save.Click += SaveSettings;
-        var cancel = new Button { Text = "Cancel", Width = 110, Left = 520, Top = 62 };
+        var cancel = new Button { Text = "Cancel", Width = 110, Left = ActionButtonLeft, Top = 62 };
         cancel.Click += (_, _) => DialogResult = DialogResult.Cancel;
         Controls.AddRange(new Control[] { save, cancel });
         AcceptButton = save;
@@ -161,10 +163,18 @@ public sealed class SettingsForm : Form
 
     private void UpdateCustomColorVisibility()
     {
-        var custom = (string?)_themeMode.SelectedItem == "Custom";
-        _windowColor.Visible = custom;
-        _gridColor.Visible = custom;
-        _textColor.Visible = custom;
+        var custom = AreCustomColorsEnabled((string?)_themeMode.SelectedItem);
+        _windowColor.Enabled = custom;
+        _gridColor.Enabled = custom;
+        _textColor.Enabled = custom;
+        _windowColor.Visible = true;
+        _gridColor.Visible = true;
+        _textColor.Visible = true;
+    }
+
+    public static bool AreCustomColorsEnabled(string? themeMode)
+    {
+        return string.Equals(themeMode?.Trim(), "Custom", StringComparison.OrdinalIgnoreCase);
     }
 
     private void PickColor(string target, Button button)

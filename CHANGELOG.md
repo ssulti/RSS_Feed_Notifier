@@ -2,6 +2,10 @@
 
 ## 2026-11-28
 
+- Moved Settings OK and Cancel buttons 20 px left, kept custom color selectors always visible, and enabled them only for Custom theme mode with test coverage.
+
+## 2026-11-28
+
 - Enabled direct checkbox editing for feed Enabled and Show In Notifications columns, and verified feed export/import includes and restores both settings with test coverage.
 
 ## 2026-11-28

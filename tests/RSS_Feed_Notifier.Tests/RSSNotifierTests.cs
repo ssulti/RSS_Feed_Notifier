@@ -220,6 +220,18 @@ public sealed class RSSNotifierTests
     }
 
     [Theory]
+    [InlineData("Custom", true)]
+    [InlineData("Light", false)]
+    [InlineData("Dark", false)]
+    [InlineData("System", false)]
+    [InlineData(null, false)]
+    public void SettingsCustomColorsAndActionButtons(string? mode, bool enabled)
+    {
+        Assert.Equal(enabled, SettingsForm.AreCustomColorsEnabled(mode));
+        Assert.Equal(500, SettingsForm.ActionButtonLeft);
+    }
+
+    [Theory]
     [InlineData("Light")]
     [InlineData("Dark")]
     [InlineData("Custom")]
