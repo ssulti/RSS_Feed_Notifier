@@ -2,6 +2,10 @@
 
 ## 2026-11-28
 
+- Applied the custom RSS newspaper icon to every application window as well as the executable and tray icon.
+
+## 2026-11-28
+
 - Added News row context actions to open, mark read, or toggle favorite.
 - Persisted favorite article URLs, kept favorites visible when read/hidden news is filtered, and marked favorites with a green tick.
 - Added configuration and status-marker test coverage for favorites.

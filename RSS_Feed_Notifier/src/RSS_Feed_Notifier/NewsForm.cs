@@ -54,6 +54,7 @@ public sealed class NewsForm : Form
         Size = new Size(900, 520);
         MinimumSize = new Size(700, 400);
         StartPosition = FormStartPosition.CenterScreen;
+        ApplicationIconProvider.Apply(this);
 
         var toolbar = new TableLayoutPanel
         {

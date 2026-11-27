@@ -17,6 +17,7 @@ public sealed class FeedEditorForm : Form
         MaximizeBox = false;
         MinimizeBox = false;
         StartPosition = FormStartPosition.CenterParent;
+        ApplicationIconProvider.Apply(this);
 
         if (feed is not null)
         {

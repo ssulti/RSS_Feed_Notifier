@@ -26,6 +26,7 @@ public sealed class MainTrayForm : Form
         _configuration.ReadNewsUrls ??= new List<string>();
         _configuration.FavoriteNewsUrls ??= new List<string>();
         _applicationIcon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
+        Icon = _applicationIcon ?? SystemIcons.Application;
         _trayIcon = new NotifyIcon
         {
             Icon = _applicationIcon ?? SystemIcons.Application,

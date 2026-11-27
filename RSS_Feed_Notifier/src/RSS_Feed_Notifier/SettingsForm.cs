@@ -29,6 +29,7 @@ public sealed class SettingsForm : Form
         MaximizeBox = false;
         MinimizeBox = false;
         StartPosition = FormStartPosition.CenterScreen;
+        ApplicationIconProvider.Apply(this);
 
         _themeMode.Items.AddRange(new[] { "Custom", "Light", "Dark", "System" });
         _themeMode.SelectedItem = NormalizeThemeMode(configuration.ThemeMode);

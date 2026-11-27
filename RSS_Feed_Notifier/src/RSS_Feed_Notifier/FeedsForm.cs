@@ -15,6 +15,7 @@ public sealed class FeedsForm : Form
         Size = new Size(700, 420);
         MinimumSize = new Size(600, 350);
         StartPosition = FormStartPosition.CenterScreen;
+        ApplicationIconProvider.Apply(this);
 
         var clone = _configuration.Feeds.Select(f => new FeedConfiguration
         {
