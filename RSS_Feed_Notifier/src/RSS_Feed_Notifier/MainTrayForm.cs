@@ -5,6 +5,7 @@ public sealed class MainTrayForm : Form
     private readonly ConfigurationManager _configurationManager = new();
     private readonly RSSFeedParser _parser = new();
     private readonly NotifyIcon _trayIcon;
+    private readonly Icon? _applicationIcon;
     private readonly System.Windows.Forms.Timer _timer = new();
     private readonly NotificationService _notifications;
     private AppConfiguration _configuration;
@@ -22,9 +23,10 @@ public sealed class MainTrayForm : Form
         _configuration = _configurationManager.Load();
         _configuration.HiddenNewsUrls ??= new List<string>();
         _configuration.ReadNewsUrls ??= new List<string>();
+        _applicationIcon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         _trayIcon = new NotifyIcon
         {
-            Icon = SystemIcons.Application,
+            Icon = _applicationIcon ?? SystemIcons.Application,
             Text = "RSS Feed Notifier",
             Visible = true,
             ContextMenuStrip = CreateContextMenu()
@@ -307,6 +309,7 @@ public sealed class MainTrayForm : Form
             _timer.Dispose();
             _trayIcon.Visible = false;
             _trayIcon.Dispose();
+            _applicationIcon?.Dispose();
         }
         base.Dispose(disposing);
     }

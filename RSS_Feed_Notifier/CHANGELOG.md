@@ -2,6 +2,10 @@
 
 ## 2026-11-28
 
+- Added a caricature newspaper-and-magnifying-glass icon for the application executable and notification-area tray icon.
+
+## 2026-11-28
+
 - Added a confirmation prompt before removing a selected feed.
 
 ## 2026-11-28

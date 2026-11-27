@@ -25,6 +25,7 @@
 - Use the Win32 `NOTIFYICONDATA`, tray callback window, popup menu, and message-loop APIs.
 - Retain the native window procedure delegate so it is not garbage-collected.
 - Use normal popup-menu command tracking and handle `WM_COMMAND` menu IDs.
+- Use the application’s custom icon for both the executable and the notification-area icon.
 - Remove the tray icon in `Dispose` or when the application exits.
 - Keep startup code robust and construct application controls in code when WPF startup is unnecessary or difficult.
 - Add startup logging for launch diagnostics and handle XAML/runtime failures safely.
