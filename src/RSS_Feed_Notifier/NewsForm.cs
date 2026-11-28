@@ -29,6 +29,7 @@ public sealed class NewsForm : Form
         TextAlign = ContentAlignment.MiddleLeft
     };
     private readonly DataGridView _grid = new();
+    private readonly ContextMenuStrip _columnVisibilityMenu = new();
     private readonly NewsSummaryToolTip _summaryToolTip;
     private readonly Label _emptyLabel = new()
     {
@@ -252,7 +253,7 @@ public sealed class NewsForm : Form
 
     private void ShowColumnVisibilityMenu(Point screenPosition)
     {
-        var menu = new ContextMenuStrip();
+        _columnVisibilityMenu.Items.Clear();
         foreach (DataGridViewColumn column in _grid.Columns)
         {
             var property = column.DataPropertyName;
@@ -263,11 +264,10 @@ public sealed class NewsForm : Form
                 Enabled = CanHideNewsGridColumn(property)
             };
             menuItem.CheckedChanged += (_, _) => SaveColumnVisibility(column, menuItem.Checked);
-            menu.Items.Add(menuItem);
+            _columnVisibilityMenu.Items.Add(menuItem);
         }
 
-        menu.Closed += (_, _) => menu.Dispose();
-        menu.Show(screenPosition);
+        _columnVisibilityMenu.Show(screenPosition);
     }
 
     private void SaveColumnVisibility(DataGridViewColumn column, bool visible)
@@ -404,6 +404,7 @@ public sealed class NewsForm : Form
         if (disposing)
         {
             _autoHideTimer.Dispose();
+            _columnVisibilityMenu.Dispose();
             _summaryToolTip.Dispose();
         }
         base.Dispose(disposing);
