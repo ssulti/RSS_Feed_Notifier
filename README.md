@@ -25,7 +25,7 @@ When the application starts, it immediately fetches every enabled RSS feed befor
 - Use **Settings** to automatically mark as read and hide news older than the configured number of days from publication; use 0 to disable it. A separate permanent-hide age (30 days by default) removes older items from News and keeps their article URLs hidden. Notification timeout is configured in seconds.
 - News toolbar controls use shared vertical middle-line alignment; use **Refresh** in the News window to fetch and reload the news grid.
 - Double-click or open a news row to mark it read and hide it; hovering over the row shows its summary.
-- Unread news rows use bold text and a red-dot status column; read rows use regular text. The Link column is hidden.
+- Unread news rows use bold text and a red-dot status column; read rows use regular text. Right-click a News grid column header to choose visible columns; Title is always shown, and other selections persist.
 - Notifications include a feed item image, scaled to a maximum longest side of 80 pixels when an image URL is available.
 - Read and hidden article URLs are permanently stored and matched across RSS feeds, so a shared article keeps its read status.
 - Tables use the full working-screen width by default and retain saved column widths afterward.

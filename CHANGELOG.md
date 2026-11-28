@@ -2,6 +2,10 @@
 
 ## 2026-11-28
 
+- Added a News grid header right-click menu to toggle visible columns, forced Title to remain visible, and persisted choices in configuration with round-trip and visibility-rule tests.
+
+## 2026-11-28
+
 - Added slightly contrasting even/odd row colors to the News grid for easier reading across all themes, with stripe-style test coverage.
 
 ## 2026-11-28

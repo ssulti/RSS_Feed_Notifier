@@ -5,6 +5,8 @@ namespace RSSFeedNotifier;
 public sealed class NewsForm : Form
 {
     private readonly IList<FetchedNewsItem> _news;
+    private readonly ConfigurationManager? _configurationManager;
+    private readonly AppConfiguration? _configuration;
     private readonly int _autoHideMinutes;
     private readonly Action<string?> _hideNewsUrl;
     private readonly Func<Task>? _refreshNews;
@@ -40,6 +42,8 @@ public sealed class NewsForm : Form
         Func<Task>? refreshNews = null, Action<string?, bool>? setNewsFavorite = null)
     {
         _news = news;
+        _configurationManager = configurationManager;
+        _configuration = configuration;
         _autoHideMinutes = Math.Max(0, autoHideMinutes);
         _hideNewsUrl = hideNewsUrl ?? (_ => { });
         _refreshNews = refreshNews;
@@ -120,6 +124,12 @@ public sealed class NewsForm : Form
         _grid.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Feed", DataPropertyName = nameof(FetchedNewsItem.FeedName), FillWeight = 18 });
         _grid.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Title", DataPropertyName = nameof(FetchedNewsItem.Title), FillWeight = 32 });
         _grid.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Published", DataPropertyName = nameof(FetchedNewsItem.Published), FillWeight = 16 });
+        ApplySavedColumnVisibility();
+        _grid.ColumnHeaderMouseClick += (_, e) =>
+        {
+            if (e.Button == MouseButtons.Right)
+                ShowColumnVisibilityMenu(Cursor.Position);
+        };
         _grid.ShowCellToolTips = false;
         _grid.CellFormatting += (_, e) =>
         {
@@ -189,7 +199,9 @@ public sealed class NewsForm : Form
         rowMenu.Items.AddRange(new ToolStripItem[] { openMenuItem, markReadMenuItem, favoriteMenuItem });
         rowMenu.Opening += (_, e) =>
         {
-            if (_contextNewsItem is null)
+            var gridPoint = _grid.PointToClient(Cursor.Position);
+            var hit = _grid.HitTest(gridPoint.X, gridPoint.Y);
+            if (_contextNewsItem is null || hit.Type != DataGridViewHitTestType.Cell)
                 e.Cancel = true;
             else
                 favoriteMenuItem.Text = _contextNewsItem.IsFavorite ? "Remove Favorite" : "Mark Favorite";
@@ -222,6 +234,68 @@ public sealed class NewsForm : Form
         RefreshGrid();
         _autoHideTimer.Tick += (_, _) => RefreshGrid();
         _autoHideTimer.Enabled = _autoHideMinutes > 0;
+    }
+
+    private void ApplySavedColumnVisibility()
+    {
+        if (_configuration is null) return;
+
+        _configuration.NewsGridColumnVisibility ??= new Dictionary<string, bool>();
+        foreach (DataGridViewColumn column in _grid.Columns)
+        {
+            var property = column.DataPropertyName;
+            column.Visible = !CanHideNewsGridColumn(property)
+                || !_configuration.NewsGridColumnVisibility.TryGetValue(property, out var visible)
+                || visible;
+        }
+    }
+
+    private void ShowColumnVisibilityMenu(Point screenPosition)
+    {
+        var menu = new ContextMenuStrip();
+        foreach (DataGridViewColumn column in _grid.Columns)
+        {
+            var property = column.DataPropertyName;
+            var menuItem = new ToolStripMenuItem(string.IsNullOrWhiteSpace(column.HeaderText) ? "Status" : column.HeaderText)
+            {
+                Checked = column.Visible,
+                CheckOnClick = true,
+                Enabled = CanHideNewsGridColumn(property)
+            };
+            menuItem.CheckedChanged += (_, _) => SaveColumnVisibility(column, menuItem.Checked);
+            menu.Items.Add(menuItem);
+        }
+
+        menu.Closed += (_, _) => menu.Dispose();
+        menu.Show(screenPosition);
+    }
+
+    private void SaveColumnVisibility(DataGridViewColumn column, bool visible)
+    {
+        if (!CanHideNewsGridColumn(column.DataPropertyName))
+        {
+            column.Visible = true;
+            return;
+        }
+
+        column.Visible = visible;
+        if (_configuration is null) return;
+
+        _configuration.NewsGridColumnVisibility ??= new Dictionary<string, bool>();
+        _configuration.NewsGridColumnVisibility[column.DataPropertyName] = visible;
+        try
+        {
+            _configurationManager?.Save(_configuration);
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(this, ex.Message, "Could not save column visibility", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
+    }
+
+    public static bool CanHideNewsGridColumn(string propertyName)
+    {
+        return !string.Equals(propertyName, nameof(FetchedNewsItem.Title), StringComparison.Ordinal);
     }
 
     private void PopulateFeedFilter()
