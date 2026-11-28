@@ -2,6 +2,10 @@
 
 ## 2026-11-28
 
+- Rearranging project tree structure
+
+## 2026-11-28
+
 - Switched the News tooltip placeholder from the executable's small icon to the supplied 512 × 512 RSSFeedNotifier.png asset, retaining icon fallback and adding asset-dimension test coverage.
 
 ## 2026-11-28

@@ -158,7 +158,7 @@
 - Default build/test commands:
   - `dotnet build RSS_Feed_Notifier.slnx -c Release`
   - `dotnet test RSS_Feed_Notifier.slnx -c Release --no-build`
-- When the user requests a launch, use `dotnet run --project src/RSS_Feed_Notifier/RSS_Feed_Notifier.csproj -c Release` and verify the main window remains hidden and the tray icon/menu is available.
+- When the user requests a launch, use `dotnet run --project src/RSS_Feed_Notifier.csproj -c Release` and verify the main window remains hidden and the tray icon/menu is available.
 - When launched on request, verify double-click and right-click tray behavior, News/Feeds/Settings/refresh/Exit actions, and the News dropdown and grid after fetches and filter changes.
 - If a requested launch is blocked by the environment, report the platform or runtime limitation instead of assuming success.
 

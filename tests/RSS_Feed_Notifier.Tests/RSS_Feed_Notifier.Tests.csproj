@@ -15,6 +15,6 @@
     </PackageReference>
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\..\src\RSS_Feed_Notifier\RSS_Feed_Notifier.csproj" />
+    <ProjectReference Include="..\..\src\RSS_Feed_Notifier.csproj" />
   </ItemGroup>
 </Project>
