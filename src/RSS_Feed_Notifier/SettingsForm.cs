@@ -12,12 +12,13 @@ public sealed class SettingsForm : Form
     private readonly NumericUpDown _timeout = new() { Minimum = 1, Maximum = 30, Increment = 1, Left = 260, Top = 90, Width = 120 };
     private readonly NumericUpDown _autoHide = new() { Minimum = 0, Maximum = 365, Increment = 1, Left = 260, Top = 130, Width = 120 };
     private readonly NumericUpDown _permanentHide = new() { Minimum = 1, Maximum = 3650, Increment = 1, Left = 260, Top = 185, Width = 120 };
-    private readonly Button _importFeeds = new() { Text = "Import feeds", Left = 260, Top = 220, Width = 100 };
-    private readonly Button _exportFeeds = new() { Text = "Export feeds", Left = 370, Top = 220, Width = 100 };
-    private readonly ComboBox _themeMode = new() { Left = 260, Top = 255, Width = 120, DropDownStyle = ComboBoxStyle.DropDownList };
-    private readonly Button _windowColor = new() { Text = "Window", Left = 260, Top = 290, Width = 100 };
-    private readonly Button _gridColor = new() { Text = "Grid", Left = 260, Top = 325, Width = 100 };
-    private readonly Button _textColor = new() { Text = "Text", Left = 260, Top = 360, Width = 100 };
+    private readonly NumericUpDown _previewTooltipDelay = new() { Minimum = 0, Maximum = AppConfiguration.MaximumPreviewTooltipDelayMilliseconds, Increment = 100, Left = 260, Top = 220, Width = 120 };
+    private readonly Button _importFeeds = new() { Text = "Import feeds", Left = 260, Top = 255, Width = 100 };
+    private readonly Button _exportFeeds = new() { Text = "Export feeds", Left = 370, Top = 255, Width = 100 };
+    private readonly ComboBox _themeMode = new() { Left = 260, Top = 290, Width = 120, DropDownStyle = ComboBoxStyle.DropDownList };
+    private readonly Button _windowColor = new() { Text = "Window", Left = 260, Top = 325, Width = 100 };
+    private readonly Button _gridColor = new() { Text = "Grid", Left = 260, Top = 360, Width = 100 };
+    private readonly Button _textColor = new() { Text = "Text", Left = 260, Top = 395, Width = 100 };
 
     public SettingsForm(ConfigurationManager configurationManager, AppConfiguration configuration)
     {
@@ -44,9 +45,10 @@ public sealed class SettingsForm : Form
             new Label { Text = "Auto-hide news after (days):", Left = 20, Top = 133, Width = 230 }, _autoHide,
             new Label { Text = "0 disables automatic hiding", Left = 260, Top = 160, Width = 160, ForeColor = SystemColors.GrayText },
             new Label { Text = "Permanently hide news after (days):", Left = 20, Top = 188, Width = 235 }, _permanentHide,
-            new Label { Text = "Feed list:", Left = 20, Top = 223, Width = 230 }, _importFeeds, _exportFeeds,
-            new Label { Text = "Theme:", Left = 20, Top = 258, Width = 230 }, _themeMode,
-            new Label { Text = "Custom colors:", Left = 20, Top = 293, Width = 230 }, _windowColor,
+            new Label { Text = "Preview tooltip delay (milliseconds):", Left = 20, Top = 223, Width = 235 }, _previewTooltipDelay,
+            new Label { Text = "Feed list:", Left = 20, Top = 258, Width = 230 }, _importFeeds, _exportFeeds,
+            new Label { Text = "Theme:", Left = 20, Top = 293, Width = 230 }, _themeMode,
+            new Label { Text = "Custom colors:", Left = 20, Top = 328, Width = 230 }, _windowColor,
             _gridColor, _textColor
         });
 
@@ -55,6 +57,7 @@ public sealed class SettingsForm : Form
         _startup.Checked = _configuration.StartOnWindowsStartup;
         _autoHide.Value = Math.Clamp((int)Math.Ceiling(_configuration.AutoHideNewsAfterMinutes / 1440d), 0, 365);
         _permanentHide.Value = Math.Clamp(_configuration.PermanentlyHideNewsAfterDays, 1, 3650);
+        _previewTooltipDelay.Value = Math.Clamp(_configuration.PreviewTooltipDelayMilliseconds, 0, AppConfiguration.MaximumPreviewTooltipDelayMilliseconds);
 
         _importFeeds.Click += (_, _) => ImportFeeds();
         _exportFeeds.Click += (_, _) => ExportFeeds();
@@ -204,6 +207,7 @@ public sealed class SettingsForm : Form
         _configuration.StartOnWindowsStartup = _startup.Checked;
         _configuration.AutoHideNewsAfterMinutes = (int)_autoHide.Value * 1440;
         _configuration.PermanentlyHideNewsAfterDays = (int)_permanentHide.Value;
+        _configuration.PreviewTooltipDelayMilliseconds = (int)_previewTooltipDelay.Value;
         _configuration.Feeds = _workingFeeds.Select(CloneFeed).ToList();
         _configuration.ThemeMode = NormalizeThemeMode((string?)_themeMode.SelectedItem);
         _configurationManager.Save(_configuration);

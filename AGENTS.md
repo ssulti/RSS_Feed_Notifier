@@ -73,9 +73,9 @@
 - Clicking a single-item new-item notification opens the article, marks the URL read and hidden in local storage, and immediately refreshes the open News grid to show its read state.
 - Unread titles use bold font; read titles use regular font.
 - Unread rows display a red dot in a fixed status column.
-- Summaries are not grid columns; hovering a News row shows a custom tooltip with the item title above in bold at two points larger than the summary, publishing time and item age below the title, wrapped summary text on the left (300 px wide), and an image on the right (maximum 100 × 100 px) aligned to the summary text's top edge; feed name appears at the bottom with 15 px spacing.
+- Summaries are not grid columns; hovering over a News row for the configured Preview tooltip delay shows a custom tooltip with the item title above in bold at two points larger than the summary, publishing time and item age below the title, wrapped summary text on the left (300 px wide), and an image on the right (maximum 100 × 100 px) aligned to the summary text's top edge; feed name appears at the bottom with 15 px spacing.
 - Hide the custom tooltip when a news item is double-clicked, when items are marked read, or when the pointer leaves the News window.
-- The custom News tooltip uses the application icon as its image placeholder when the image URL is missing, empty, or unavailable; image download failures must not suppress the summary.
+- The custom News tooltip uses the application icon as its image placeholder when the image URL is missing, empty, or unavailable; draw a 1 px black border around successfully loaded article images but not the placeholder. Image download failures must not suppress the summary.
 - **Mark read** hides the currently shown unread items for All feeds or the selected feed.
 - **Show hidden news** includes read and hidden items in the grid.
 - Auto-hidden items follow the configured publication-age threshold.
@@ -109,7 +109,7 @@
 - Notification timeout is configured in Settings in seconds (1 to 30) and persisted/applied as milliseconds.
 - Windows startup enable/disable is configurable.
 - First-time and startup feed fetches are silent; notifications are only for new items found after the feed's LastSeen baseline is established.
-- Auto-hide news delay is configured in days (0 to 365); `0` disables auto-hiding. Items with a publication date older than the cutoff are marked read and hidden.
+- Auto-hide news delay is configured in days (0 to 365); `0` disables auto-hiding. **Preview tooltip delay** is configured in milliseconds (0 to 60,000) and defaults to 1,000 ms. Items with a publication date older than the cutoff are marked read and hidden.
 - Permanently hide/ignore age is configurable from 1 to 3650 days and defaults to 30. Items older than this publication-date cutoff are marked read, their URLs are saved hidden, and the items are removed from the News list even when hidden items are shown.
 - The **Start with Windows** checkbox is the first option in Settings.
 - Settings imports and exports feed name, URL, enabled, and notification state as indented JSON; imports accept arrays of URL strings or feed objects and merge new URLs without duplicating configured feeds. Missing notification state defaults to enabled. Imported changes are applied when Settings is confirmed with OK. Imported changes are applied when Settings is confirmed with OK.

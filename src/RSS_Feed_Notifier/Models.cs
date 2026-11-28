@@ -12,11 +12,15 @@ public sealed class FeedConfiguration
 
 public sealed class AppConfiguration
 {
+    public const int DefaultPreviewTooltipDelayMilliseconds = 1_000;
+    public const int MaximumPreviewTooltipDelayMilliseconds = 60_000;
+
     public int PollIntervalMinutes { get; set; } = 15;
     public int NotificationTimeoutMilliseconds { get; set; } = 5000;
     public bool StartOnWindowsStartup { get; set; }
     public int AutoHideNewsAfterMinutes { get; set; }
     public int PermanentlyHideNewsAfterDays { get; set; } = 30;
+    public int PreviewTooltipDelayMilliseconds { get; set; } = DefaultPreviewTooltipDelayMilliseconds;
     public List<FeedConfiguration> Feeds { get; set; } = new();
     public List<string> HiddenNewsUrls { get; set; } = new();
     public List<string> ReadNewsUrls { get; set; } = new();
