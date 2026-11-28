@@ -22,6 +22,7 @@ public sealed class AppConfiguration
     public List<string> ReadNewsUrls { get; set; } = new();
     public List<string> FavoriteNewsUrls { get; set; } = new();
     public Dictionary<string, WindowLayout> WindowLayouts { get; set; } = new();
+    public Dictionary<string, bool> NewsGridColumnVisibility { get; set; } = new();
     public string ThemeMode { get; set; } = "System";
     public string CustomWindowColor { get; set; } = "#202020";
     public string CustomGridColor { get; set; } = "#303030";

@@ -2,6 +2,11 @@
 
 ## 2026-11-28
 
+- Fixed a disposed ContextMenuStrip crash by reusing the News column-visibility menu and disposing it only with the News window.
+
+## 2026-11-28
+
+- Added a News grid header right-click menu to toggle visible columns, forced Title to remain visible, and persisted choices in configuration with round-trip and visibility-rule tests.
 - Top-aligned the News tooltip image with the summary text field.
 
 ## 2026-11-28

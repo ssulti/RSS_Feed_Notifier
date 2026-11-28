@@ -32,6 +32,11 @@ public sealed class RSSNotifierTests
                         GridColumnWidths = new Dictionary<string, int> { ["NewsGrid.1"] = 300 }
                     }
                 },
+                NewsGridColumnVisibility = new Dictionary<string, bool>
+                {
+                    [nameof(FetchedNewsItem.FeedName)] = false,
+                    [nameof(FetchedNewsItem.Title)] = true
+                },
                 Feeds = new() { new FeedConfiguration
                 {
                     Name = "News", Url = "https://example.com/rss", Enabled = true,
@@ -51,6 +56,8 @@ public sealed class RSSNotifierTests
             Assert.Contains("https://example.com/read", loaded.ReadNewsUrls);
             Assert.Contains("https://example.com/favorite", loaded.FavoriteNewsUrls);
             Assert.Equal(300, loaded.WindowLayouts["News"].GridColumnWidths["NewsGrid.1"]);
+            Assert.False(loaded.NewsGridColumnVisibility[nameof(FetchedNewsItem.FeedName)]);
+            Assert.True(loaded.NewsGridColumnVisibility[nameof(FetchedNewsItem.Title)]);
             Assert.Single(loaded.Feeds);
             Assert.Equal("News", loaded.Feeds[0].Name);
             Assert.False(loaded.Feeds[0].ShowInNotifications);
@@ -229,6 +236,16 @@ public sealed class RSSNotifierTests
     {
         Assert.Equal(enabled, SettingsForm.AreCustomColorsEnabled(mode));
         Assert.Equal(500, SettingsForm.ActionButtonLeft);
+    }
+
+    [Theory]
+    [InlineData(nameof(FetchedNewsItem.Title), false)]
+    [InlineData(nameof(FetchedNewsItem.Status), true)]
+    [InlineData(nameof(FetchedNewsItem.FeedName), true)]
+    [InlineData(nameof(FetchedNewsItem.Published), true)]
+    public void NewsGridOnlyAllowsHidingNonTitleColumns(string propertyName, bool canHide)
+    {
+        Assert.Equal(canHide, NewsForm.CanHideNewsGridColumn(propertyName));
     }
 
     [Fact]
