@@ -2,6 +2,10 @@
 
 ## 2026-11-28
 
+- Updated project-specific bin/obj ignore paths for the flattened `src/` layout, removed 282 previously tracked test build artifacts, and verified generated build folders are ignored.
+
+## 2026-11-28
+
 - Rearranging project tree structure
 
 ## 2026-11-28
