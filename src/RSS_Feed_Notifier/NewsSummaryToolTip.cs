@@ -34,8 +34,16 @@ internal sealed class NewsSummaryToolTip : IDisposable
     public NewsSummaryToolTip(DataGridView owner)
     {
         _owner = owner;
-        using var icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
-        _placeholder = icon?.ToBitmap() ?? SystemIcons.Application.ToBitmap();
+        var placeholderPath = Path.Combine(AppContext.BaseDirectory, "Assets", "RSSFeedNotifier.png");
+        if (File.Exists(placeholderPath))
+        {
+            _placeholder = new Bitmap(placeholderPath);
+        }
+        else
+        {
+            using var icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
+            _placeholder = icon?.ToBitmap() ?? SystemIcons.Application.ToBitmap();
+        }
         _toolTip.Popup += OnPopup;
         _toolTip.Draw += OnDraw;
     }

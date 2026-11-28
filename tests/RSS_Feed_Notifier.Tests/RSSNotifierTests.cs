@@ -347,6 +347,16 @@ public sealed class RSSNotifierTests
     }
 
     [Fact]
+    public void TooltipPlaceholderAssetIs512By512Pixels()
+    {
+        var imagePath = Path.Combine(AppContext.BaseDirectory, "Assets", "RSSFeedNotifier.png");
+        Assert.True(File.Exists(imagePath));
+        using var image = Image.FromFile(imagePath);
+        Assert.Equal(512, image.Width);
+        Assert.Equal(512, image.Height);
+    }
+
+    [Fact]
     public void SummaryTooltipIsLimitedAndProvidesFallback()
     {
         Assert.Equal("No summary available.", NewsForm.GetSummaryTooltip(""));
