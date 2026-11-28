@@ -145,6 +145,8 @@ public sealed class MainTrayForm : Form
         if (form.ShowDialog(this) == DialogResult.OK)
         {
             ReloadConfiguration();
+            if (_newsForm is not null && !_newsForm.IsDisposed)
+                _newsForm.SetPreviewTooltipDelay(_configuration.PreviewTooltipDelayMilliseconds);
             try { _notifications.SetStartup(_configuration.StartOnWindowsStartup); }
             catch (Exception ex) { MessageBox.Show(this, ex.Message, "Startup setting", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
         }

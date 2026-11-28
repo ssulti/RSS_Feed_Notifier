@@ -20,6 +20,7 @@ public sealed class RSSNotifierTests
                 StartOnWindowsStartup = true,
                 AutoHideNewsAfterMinutes = 240,
                 PermanentlyHideNewsAfterDays = 60,
+                PreviewTooltipDelayMilliseconds = 2400,
                 HiddenNewsUrls = new List<string> { "https://example.com/hidden" },
                 ReadNewsUrls = new List<string> { "https://example.com/read" },
                 FavoriteNewsUrls = new List<string> { "https://example.com/favorite" },
@@ -52,6 +53,7 @@ public sealed class RSSNotifierTests
             Assert.True(loaded.StartOnWindowsStartup);
             Assert.Equal(240, loaded.AutoHideNewsAfterMinutes);
             Assert.Equal(60, loaded.PermanentlyHideNewsAfterDays);
+            Assert.Equal(2400, loaded.PreviewTooltipDelayMilliseconds);
             Assert.Contains("https://example.com/hidden", loaded.HiddenNewsUrls);
             Assert.Contains("https://example.com/read", loaded.ReadNewsUrls);
             Assert.Contains("https://example.com/favorite", loaded.FavoriteNewsUrls);
@@ -360,6 +362,7 @@ public sealed class RSSNotifierTests
         Assert.Equal(15, configuration.PollIntervalMinutes);
         Assert.Empty(configuration.Feeds);
         Assert.Equal(30, configuration.PermanentlyHideNewsAfterDays);
+        Assert.Equal(1000, configuration.PreviewTooltipDelayMilliseconds);
     }
 
     private static HttpClient CreateClient(string xml)

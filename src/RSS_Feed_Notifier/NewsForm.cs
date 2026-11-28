@@ -4,7 +4,7 @@ namespace RSSFeedNotifier;
 
 public sealed class NewsForm : Form
 {
-    public const int TooltipHoverDelayMilliseconds = 1_000;
+    public const int TooltipHoverDelayMilliseconds = AppConfiguration.DefaultPreviewTooltipDelayMilliseconds;
 
     private readonly IList<FetchedNewsItem> _news;
     private readonly ConfigurationManager? _configurationManager;
@@ -41,7 +41,8 @@ public sealed class NewsForm : Form
         TextAlign = ContentAlignment.MiddleCenter, Visible = false
     };
     private readonly System.Windows.Forms.Timer _autoHideTimer = new() { Interval = 60_000 };
-    private readonly System.Windows.Forms.Timer _tooltipHoverTimer = new() { Interval = TooltipHoverDelayMilliseconds };
+    private readonly System.Windows.Forms.Timer _tooltipHoverTimer;
+    private int _tooltipHoverDelayMilliseconds;
 
     public NewsForm(IList<FetchedNewsItem> news, int autoHideMinutes = 0, Action<string?>? hideNewsUrl = null,
         ConfigurationManager? configurationManager = null, AppConfiguration? configuration = null,
@@ -50,6 +51,13 @@ public sealed class NewsForm : Form
         _news = news;
         _configurationManager = configurationManager;
         _configuration = configuration;
+        _tooltipHoverDelayMilliseconds = Math.Clamp(
+            configuration?.PreviewTooltipDelayMilliseconds ?? TooltipHoverDelayMilliseconds,
+            0, AppConfiguration.MaximumPreviewTooltipDelayMilliseconds);
+        _tooltipHoverTimer = new System.Windows.Forms.Timer
+        {
+            Interval = Math.Max(1, _tooltipHoverDelayMilliseconds)
+        };
         _autoHideMinutes = Math.Max(0, autoHideMinutes);
         _hideNewsUrl = hideNewsUrl ?? (_ => { });
         _refreshNews = refreshNews;
@@ -174,7 +182,10 @@ public sealed class NewsForm : Form
             HideHoveredSummaryTooltip();
             _hoveredNewsItem = item;
             _hoveredNewsRowIndex = e.RowIndex;
-            _tooltipHoverTimer.Start();
+            if (_tooltipHoverDelayMilliseconds == 0)
+                ShowHoveredSummaryTooltip();
+            else
+                _tooltipHoverTimer.Start();
         };
         _grid.CellMouseLeave += (_, e) =>
         {
@@ -256,6 +267,20 @@ public sealed class NewsForm : Form
         RefreshGrid();
         _autoHideTimer.Tick += (_, _) => RefreshGrid();
         _autoHideTimer.Enabled = _autoHideMinutes > 0;
+    }
+
+    public void SetPreviewTooltipDelay(int delayMilliseconds)
+    {
+        _tooltipHoverDelayMilliseconds = Math.Clamp(delayMilliseconds, 0,
+            AppConfiguration.MaximumPreviewTooltipDelayMilliseconds);
+        _tooltipHoverTimer.Stop();
+        _tooltipHoverTimer.Interval = Math.Max(1, _tooltipHoverDelayMilliseconds);
+        if (_hoveredNewsItem is null) return;
+
+        if (_tooltipHoverDelayMilliseconds == 0)
+            ShowHoveredSummaryTooltip();
+        else
+            _tooltipHoverTimer.Start();
     }
 
     private void ShowHoveredSummaryTooltip()

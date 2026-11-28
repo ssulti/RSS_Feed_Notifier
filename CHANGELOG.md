@@ -2,6 +2,10 @@
 
 ## 2026-11-28
 
+- Added the Settings option “Preview tooltip delay” (0–60,000 ms, default 1,000 ms), persisted it, and applied changes to an open News window with configuration round-trip/default tests.
+
+## 2026-11-28
+
 - Delayed News summary tooltip display until the pointer remains over a news row for one second; preserved hover across cells within the same row and added delay test coverage.
 
 ## 2026-11-28
