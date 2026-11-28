@@ -2,6 +2,10 @@
 
 ## 2026-11-28
 
+- Added a 1 px black border around successfully loaded News tooltip images while leaving the placeholder image unbordered.
+
+## 2026-11-28
+
 - Added the Settings option “Preview tooltip delay” (0–60,000 ms, default 1,000 ms), persisted it, and applied changes to an open News window with configuration round-trip/default tests.
 
 ## 2026-11-28

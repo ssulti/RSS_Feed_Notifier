@@ -24,6 +24,7 @@ internal sealed class NewsSummaryToolTip : IDisposable
     private CancellationTokenSource? _imageLoad;
     private FetchedNewsItem? _item;
     private Bitmap? _image;
+    private bool _hasNewsImage;
     private int _titleHeight;
     private int _publishedHeight;
     private int _bodyHeight;
@@ -43,8 +44,10 @@ internal sealed class NewsSummaryToolTip : IDisposable
     {
         _imageLoad?.Cancel();
         _item = item;
-        _image = !string.IsNullOrWhiteSpace(item.ImageUrl)
-            && _imageCache.TryGetValue(item.ImageUrl, out var cached) ? cached : _placeholder;
+        Bitmap? cached = null;
+        _hasNewsImage = !string.IsNullOrWhiteSpace(item.ImageUrl)
+            && _imageCache.TryGetValue(item.ImageUrl, out cached);
+        _image = cached ?? _placeholder;
         var text = NewsForm.GetSummaryTooltip(item.Summary);
         _toolTip.SetToolTip(_owner, text);
         ShowAtCursor(text);
@@ -61,6 +64,7 @@ internal sealed class NewsSummaryToolTip : IDisposable
     {
         _imageLoad?.Cancel();
         _item = null;
+        _hasNewsImage = false;
         _toolTip.Hide(_owner);
         _toolTip.SetToolTip(_owner, null);
     }
@@ -90,6 +94,7 @@ internal sealed class NewsSummaryToolTip : IDisposable
             if (ReferenceEquals(_item, item))
             {
                 _image = scaled;
+                _hasNewsImage = true;
                 ShowAtCursor(NewsForm.GetSummaryTooltip(item.Summary));
             }
         }
@@ -147,6 +152,12 @@ internal sealed class NewsSummaryToolTip : IDisposable
             imageBounds.Y, width, height);
         e.Graphics.InterpolationMode = InterpolationMode.HighQualityBicubic;
         e.Graphics.DrawImage(image, destination);
+        if (_hasNewsImage)
+        {
+            using var imageBorder = new Pen(Color.Black, 1);
+            e.Graphics.DrawRectangle(imageBorder, destination.X, destination.Y,
+                Math.Max(0, destination.Width - 1), Math.Max(0, destination.Height - 1));
+        }
 
         var feedY = y + _bodyHeight + FooterSpacing;
         var feedText = item is null ? string.Empty : $"Feed: {item.FeedName}";
