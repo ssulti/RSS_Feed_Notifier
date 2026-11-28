@@ -2,6 +2,14 @@
 
 ## 2026-11-28
 
+- Updated project-specific bin/obj ignore paths for the flattened `src/` layout, removed 282 previously tracked test build artifacts, and verified generated build folders are ignored.
+
+## 2026-11-28
+
+- Rearranging project tree structure
+
+## 2026-11-28
+
 - Switched the News tooltip placeholder from the executable's small icon to the supplied 512 × 512 RSSFeedNotifier.png asset, retaining icon fallback and adding asset-dimension test coverage.
 
 ## 2026-11-28

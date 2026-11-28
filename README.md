@@ -12,7 +12,7 @@ dotnet build RSS_Feed_Notifier.slnx -c Release
 dotnet test RSS_Feed_Notifier.slnx -c Release
 ```
 
-Run `src/RSS_Feed_Notifier/bin/Release/net8.0-windows10.0.17763.0/RSSFeedNotifier.exe`.
+Run `src/bin/Release/net8.0-windows10.0.17763.0/RSSFeedNotifier.exe`.
 
 ## Startup behavior
 

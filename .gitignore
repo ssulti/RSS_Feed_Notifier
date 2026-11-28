@@ -57,7 +57,7 @@ TestResult.xml
 nunit-*.xml
 
 # Ignore build binaries
-src/RSS_Feed_Notifier/bin/*
-src/RSS_Feed_Notifier/obj/*
+src/bin/*
+src/obj/*
 tests/RSS_Feed_Notifier.Tests/obj/*
 tests/RSS_Feed_Notifier.Tests/bin/*
