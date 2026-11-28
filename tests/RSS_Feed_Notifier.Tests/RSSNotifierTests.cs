@@ -249,6 +249,12 @@ public sealed class RSSNotifierTests
     }
 
     [Fact]
+    public void NewsTooltipSummaryTextWidthIs300Pixels()
+    {
+        Assert.Equal(300, NewsForm.TooltipTextWidth);
+    }
+
+    [Fact]
     public void NewsGridUsesDistinctEvenAndOddRowColors()
     {
         using var grid = new DataGridView

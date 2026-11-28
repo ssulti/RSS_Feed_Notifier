@@ -6,7 +6,7 @@ namespace RSSFeedNotifier;
 
 internal sealed class NewsSummaryToolTip : IDisposable
 {
-    private const int TextWidth = 200;
+    private const int TextWidth = NewsForm.TooltipTextWidth;
     private const int ImageSize = 100;
     private const int FooterSpacing = 15;
     private const int TooltipWidth = TextWidth + ImageSize + 28;
@@ -144,7 +144,7 @@ internal sealed class NewsSummaryToolTip : IDisposable
         var width = Math.Max(1, (int)Math.Round(image.Width * ratio));
         var height = Math.Max(1, (int)Math.Round(image.Height * ratio));
         var destination = new Rectangle(imageBounds.X + (ImageSize - width) / 2,
-            imageBounds.Y + (ImageSize - height) / 2, width, height);
+            imageBounds.Y, width, height);
         e.Graphics.InterpolationMode = InterpolationMode.HighQualityBicubic;
         e.Graphics.DrawImage(image, destination);
 

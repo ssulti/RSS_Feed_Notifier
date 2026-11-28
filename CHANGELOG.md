@@ -7,6 +7,11 @@
 ## 2026-11-28
 
 - Added a News grid header right-click menu to toggle visible columns, forced Title to remain visible, and persisted choices in configuration with round-trip and visibility-rule tests.
+- Top-aligned the News tooltip image with the summary text field.
+
+## 2026-11-28
+
+- Set the News tooltip summary text field to 300 px and derive the tooltip width from the text and image areas, with width test coverage.
 
 ## 2026-11-28
 

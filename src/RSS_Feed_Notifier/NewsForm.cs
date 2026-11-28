@@ -393,6 +393,8 @@ public sealed class NewsForm : Form
         OpenLink(item.Link);
     }
 
+    public const int TooltipTextWidth = 300;
+
     public static string GetSummaryTooltip(string? summary)
     {
         var text = string.IsNullOrWhiteSpace(summary) ? "No summary available." : summary.Trim();
