@@ -4,6 +4,8 @@ namespace RSSFeedNotifier;
 
 public sealed class NewsForm : Form
 {
+    public const int TooltipHoverDelayMilliseconds = 1_000;
+
     private readonly IList<FetchedNewsItem> _news;
     private readonly ConfigurationManager? _configurationManager;
     private readonly AppConfiguration? _configuration;
@@ -12,6 +14,8 @@ public sealed class NewsForm : Form
     private readonly Func<Task>? _refreshNews;
     private readonly Action<string?, bool>? _setNewsFavorite;
     private FetchedNewsItem? _contextNewsItem;
+    private FetchedNewsItem? _hoveredNewsItem;
+    private int _hoveredNewsRowIndex = -1;
     private readonly ComboBox _feedFilter = new()
     {
         Dock = DockStyle.None,
@@ -37,6 +41,7 @@ public sealed class NewsForm : Form
         TextAlign = ContentAlignment.MiddleCenter, Visible = false
     };
     private readonly System.Windows.Forms.Timer _autoHideTimer = new() { Interval = 60_000 };
+    private readonly System.Windows.Forms.Timer _tooltipHoverTimer = new() { Interval = TooltipHoverDelayMilliseconds };
 
     public NewsForm(IList<FetchedNewsItem> news, int autoHideMinutes = 0, Action<string?>? hideNewsUrl = null,
         ConfigurationManager? configurationManager = null, AppConfiguration? configuration = null,
@@ -50,10 +55,11 @@ public sealed class NewsForm : Form
         _refreshNews = refreshNews;
         _setNewsFavorite = setNewsFavorite;
         _summaryToolTip = new NewsSummaryToolTip(_grid);
+        _tooltipHoverTimer.Tick += (_, _) => ShowHoveredSummaryTooltip();
         MouseLeave += (_, _) =>
         {
             if (!Bounds.Contains(Cursor.Position))
-                _summaryToolTip.Hide();
+                HideHoveredSummaryTooltip();
         };
         Text = "Fetched RSS News";
         Size = new Size(900, 520);
@@ -158,15 +164,30 @@ public sealed class NewsForm : Form
         };
         _grid.CellMouseEnter += (_, e) =>
         {
-            if (e.RowIndex >= 0 && e.RowIndex < _grid.Rows.Count
-                && _grid.Rows[e.RowIndex].DataBoundItem is FetchedNewsItem item)
-                _summaryToolTip.Show(item);
+            if (e.RowIndex < 0 || e.RowIndex >= _grid.Rows.Count
+                || _grid.Rows[e.RowIndex].DataBoundItem is not FetchedNewsItem item)
+                return;
+
+            if (_hoveredNewsRowIndex == e.RowIndex && ReferenceEquals(_hoveredNewsItem, item))
+                return;
+
+            HideHoveredSummaryTooltip();
+            _hoveredNewsItem = item;
+            _hoveredNewsRowIndex = e.RowIndex;
+            _tooltipHoverTimer.Start();
         };
-        _grid.CellMouseLeave += (_, _) => _summaryToolTip.Hide();
+        _grid.CellMouseLeave += (_, e) =>
+        {
+            var point = _grid.PointToClient(Cursor.Position);
+            var hit = _grid.HitTest(point.X, point.Y);
+            if (hit.RowIndex != _hoveredNewsRowIndex)
+                HideHoveredSummaryTooltip();
+        };
+        _grid.MouseLeave += (_, _) => HideHoveredSummaryTooltip();
         _grid.CellMouseDown += (_, e) =>
         {
             if (e.Button != MouseButtons.Right || e.RowIndex < 0 || e.RowIndex >= _grid.Rows.Count) return;
-            _summaryToolTip.Hide();
+            HideHoveredSummaryTooltip();
             _contextNewsItem = _grid.Rows[e.RowIndex].DataBoundItem as FetchedNewsItem;
             _grid.ClearSelection();
             _grid.Rows[e.RowIndex].Selected = true;
@@ -183,7 +204,7 @@ public sealed class NewsForm : Form
         markReadMenuItem.Click += (_, _) =>
         {
             if (_contextNewsItem is null) return;
-            _summaryToolTip.Hide();
+            HideHoveredSummaryTooltip();
             HideItem(_contextNewsItem);
             RefreshGrid();
         };
@@ -191,7 +212,7 @@ public sealed class NewsForm : Form
         favoriteMenuItem.Click += (_, _) =>
         {
             if (_contextNewsItem is null) return;
-            _summaryToolTip.Hide();
+            HideHoveredSummaryTooltip();
             _contextNewsItem.IsFavorite = !_contextNewsItem.IsFavorite;
             _setNewsFavorite?.Invoke(_contextNewsItem.Link, _contextNewsItem.IsFavorite);
             RefreshGrid();
@@ -235,6 +256,33 @@ public sealed class NewsForm : Form
         RefreshGrid();
         _autoHideTimer.Tick += (_, _) => RefreshGrid();
         _autoHideTimer.Enabled = _autoHideMinutes > 0;
+    }
+
+    private void ShowHoveredSummaryTooltip()
+    {
+        _tooltipHoverTimer.Stop();
+        if (_hoveredNewsItem is null || _hoveredNewsRowIndex < 0)
+            return;
+
+        var point = _grid.PointToClient(Cursor.Position);
+        var hit = _grid.HitTest(point.X, point.Y);
+        if (hit.RowIndex != _hoveredNewsRowIndex
+            || hit.RowIndex >= _grid.Rows.Count
+            || !ReferenceEquals(_grid.Rows[hit.RowIndex].DataBoundItem, _hoveredNewsItem))
+        {
+            HideHoveredSummaryTooltip();
+            return;
+        }
+
+        _summaryToolTip.Show(_hoveredNewsItem);
+    }
+
+    private void HideHoveredSummaryTooltip()
+    {
+        _tooltipHoverTimer.Stop();
+        _hoveredNewsItem = null;
+        _hoveredNewsRowIndex = -1;
+        _summaryToolTip.Hide();
     }
 
     private void ApplySavedColumnVisibility()
@@ -323,6 +371,7 @@ public sealed class NewsForm : Form
 
     public void RefreshGrid()
     {
+        HideHoveredSummaryTooltip();
         ThemeManager.ApplyNewsRowStriping(_grid);
         AutoHideExpiredNews();
         var selected = _feedFilter.SelectedItem as FeedFilter;
@@ -360,7 +409,7 @@ public sealed class NewsForm : Form
 
     private void MarkRead()
     {
-        _summaryToolTip.Hide();
+        HideHoveredSummaryTooltip();
         var selected = _feedFilter.SelectedItem as FeedFilter;
         foreach (var item in _news)
         {
@@ -386,7 +435,7 @@ public sealed class NewsForm : Form
 
     private void OpenNewsItem(FetchedNewsItem item)
     {
-        _summaryToolTip.Hide();
+        HideHoveredSummaryTooltip();
         if (!item.IsHidden)
             HideItem(item);
         RefreshGrid();
@@ -406,6 +455,7 @@ public sealed class NewsForm : Form
         if (disposing)
         {
             _autoHideTimer.Dispose();
+            _tooltipHoverTimer.Dispose();
             _columnVisibilityMenu.Dispose();
             _summaryToolTip.Dispose();
         }

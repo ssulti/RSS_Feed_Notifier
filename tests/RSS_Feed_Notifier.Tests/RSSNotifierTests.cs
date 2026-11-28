@@ -255,6 +255,12 @@ public sealed class RSSNotifierTests
     }
 
     [Fact]
+    public void NewsTooltipWaitsOneSecondBeforeShowing()
+    {
+        Assert.Equal(1_000, NewsForm.TooltipHoverDelayMilliseconds);
+    }
+
+    [Fact]
     public void NewsGridUsesDistinctEvenAndOddRowColors()
     {
         using var grid = new DataGridView

@@ -2,6 +2,10 @@
 
 ## 2026-11-28
 
+- Delayed News summary tooltip display until the pointer remains over a news row for one second; preserved hover across cells within the same row and added delay test coverage.
+
+## 2026-11-28
+
 - Fixed a disposed ContextMenuStrip crash by reusing the News column-visibility menu and disposing it only with the News window.
 
 ## 2026-11-28
